@@ -15,9 +15,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
   type Props = {
     profiles: main.ProfileEntry[];
     activeProfile: string | null;
+    busy: boolean;
+    managing: boolean;
     openAddProfile: () => void;
-    selectProfile: (uuid: string, name: string) => void;
-    clearProfileSelection: () => void;
+    openManageProfiles: () => void;
+    closeManageProfiles: () => void;
+    selectProfile: (uuid: string) => void;
     unlock: (passphrase: string) => void | Promise<void>;
     deleteSelectedProfile: (passphrase: string) => void | Promise<void>;
   };
@@ -25,79 +28,72 @@ SPDX-License-Identifier: GPL-3.0-or-later
   let {
     profiles,
     activeProfile,
+    busy,
+    managing,
     openAddProfile,
+    openManageProfiles,
+    closeManageProfiles,
     selectProfile,
-    clearProfileSelection,
     unlock,
     deleteSelectedProfile
   }: Props = $props();
 
-  function initials(profile: main.ProfileEntry): string {
-    return profile.display_name?.trim().slice(0, 2).toUpperCase();
-  }
+  const selected = $derived(profiles.find((profile) => profile.uuid === activeProfile));
+  const initials = $derived((selected?.display_name?.trim() || selected?.uuid || '').slice(0, 2).toUpperCase());
 </script>
 
-<section class='profile-list-page'>
-  <p class='header-subtitle'>Welcome back</p>
-  <header class='profile-list-header flex justify-between items-center mb-2'>
-    <div>
-      <h1>Select a profile</h1>
-      <h2>Choose a profile to unlock your saved entries.</h2>
-    </div>
-    <button class='btn btn-primary flex-auto profile-list-add' onclick={openAddProfile}>
-      <span aria-hidden='true'>+</span>Add profile
-    </button>
+<section class='auth-card' aria-labelledby='auth-title'>
+  <header class='auth-heading'>
+    <h1 id='auth-title'>{managing ? 'Manage profiles' : 'Sign in'}</h1>
+    {#if !managing}<p>Welcome back</p>{/if}
   </header>
 
-  <section class='panel' aria-labelledby='profiles-title'>
-    <div class='flex justify-between items-center border-bottom mb-2'>
-      <div class='flex items-center gap-1'>
-        <div class='icon' aria-hidden='true'>●</div>
-        <div>
-          <h3 id='profiles-title'>Profiles</h3>
-          <p class='description'>{profiles.length === 1 ? '1 profile available' : `${profiles.length} profiles available`}</p>
-        </div>
-      </div>
-    </div>
-
-    {#if profiles.length > 0}
-      <div class='grid gap-1'>
+  <div class='auth-field'>
+    <label for='auth-profile'>Profile</label>
+    <div class='auth-profile-picker'>
+      <span class='auth-avatar' aria-hidden='true'>{initials}</span>
+      <select
+        id='auth-profile'
+        class='input'
+        value={activeProfile ?? ''}
+        disabled={busy}
+        onchange={(event) => selectProfile(event.currentTarget.value)}
+      >
         {#each profiles as profile (profile.uuid)}
-          <button
-            type='button'
-            class='entry-card'
-            class:active={activeProfile === profile.uuid}
-            class:masked={activeProfile !== null && activeProfile !== profile.uuid}
-            onclick={() => selectProfile(profile.uuid, profile.display_name)}
-            aria-pressed={activeProfile === profile.uuid}
-          >
-            <span class='profile-avatar'>{initials(profile)}</span>
-            <span class='grid gap-03'>
-              <span class='text-strong text-ellipsis text-big'>{profile.display_name?.trim() || profile.uuid}</span>
-              <span class='description'>{activeProfile === profile.uuid ? 'Selected' : 'Click to unlock'}</span>
-            </span>
-
-            <span class='text-orange text-strong' aria-hidden='true'>
-              {activeProfile === profile.uuid ? 'Unlock ↓' : 'Select →'}
-            </span>
-          </button>
-          {#if activeProfile === profile.uuid}
-            <div class='profile-inline-unlock'>
-              <ProfileSelectorUnlockForm
-                {clearProfileSelection}
-                {unlock}
-                {deleteSelectedProfile}
-              />
-            </div>
-          {/if}
+          <option value={profile.uuid}>{profile.display_name?.trim() || profile.uuid}</option>
         {/each}
-      </div>
+      </select>
+    </div>
+  </div>
+
+  {#if managing}
+    <p class='auth-delete-warning'>Deleting a profile permanently removes all its local entries. Enter its passphrase to continue.</p>
+  {/if}
+
+  <!-- Reset the passphrase when switching profiles or authentication modes. -->
+  {#key `${activeProfile}:${managing}`}
+    <ProfileSelectorUnlockForm
+      {busy}
+      {managing}
+      submit={managing ? deleteSelectedProfile : unlock}
+    />
+  {/key}
+
+  <footer class='auth-footer'>
+    {#if managing}
+      <button class='auth-link' type='button' disabled={busy} onclick={closeManageProfiles}>Back to sign in</button>
     {:else}
-      <div class='empty-state'>
-        <button type='button' class='icon-sm profile-empty-add' aria-label='Add profile' onclick={openAddProfile}>+</button>
-        <h3>No profiles yet</h3>
-        <p>Create a profile to start saving entries.</p>
-      </div>
+      <span>New here?</span>
+      <button class='auth-link' type='button' disabled={busy} onclick={openAddProfile}>Create a profile</button>
     {/if}
-  </section>
+  </footer>
 </section>
+
+{#if !managing}
+  <button class='auth-manage' type='button' disabled={busy} onclick={openManageProfiles}>
+    <svg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+      <path d='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1' />
+    </svg>
+    Manage profiles
+  </button>
+{/if}

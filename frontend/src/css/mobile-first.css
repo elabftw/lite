@@ -220,53 +220,7 @@
     padding: 0.75rem;
   }
 
-  /* Profile selection and creation */
-  .profile-shell {
-    min-height: 100dvh;
-  }
-
-  .profile-list-page,
-  .profile-create {
-    padding-bottom: 5rem;
-  }
-
-  .profile-list-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .profile-list-header h2 {
-    line-height: 1.4;
-  }
-
-  .profile-list-page > .panel {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    padding: 0;
-  }
-
-  .profile-list-page .entry-card {
-    border-radius: 16px;
-    min-height: 82px;
-    padding: 1rem;
-  }
-
-  .profile-list-page .entry-card .profile-avatar {
-    flex-shrink: 0;
-    height: 44px;
-    transform: none;
-    width: 44px;
-  }
-
-  .profile-list-page .entry-card .text-ellipsis {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  .profile-list-add,
-  .profile-create-actions,
+  /* Shared bottom dock for unlocked entry views. */
   .mobile-entry-dock {
     background: rgb(27 38 54 / 97%);
     border-top: 1px solid var(--border-soft);
@@ -277,57 +231,6 @@
     position: fixed;
     right: 0;
     z-index: 20;
-  }
-
-  .profile-list-add {
-    background: linear-gradient(180deg, var(--orange-light), var(--orange));
-    border: 1px solid var(--orange);
-    border-radius: 12px;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom));
-    left: 1rem;
-    margin: 0;
-    min-height: 52px;
-    right: 1rem;
-    width: auto;
-  }
-
-  /* with the keyboard open the floating button would sit on top of the field */
-  .profile-shell:has(input:focus) .profile-list-add {
-    display: none;
-  }
-
-  .profile-create {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    padding: 0 0 6rem;
-  }
-
-  .profile-create form {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .profile-create-actions {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: 1fr 1fr;
-    margin: 0;
-  }
-
-  .profile-create-actions .btn {
-    min-height: 52px;
-  }
-
-  .auth-unlock-card {
-    border: 1px solid var(--border-soft);
-    border-radius: 0 0 16px 16px;
-    padding: 1rem;
-    transform: none;
-  }
-
-  .auth-unlock-card .btn {
-    min-height: 44px;
   }
 
   /* Entries list: secondary actions stay in a reachable bottom dock. */
