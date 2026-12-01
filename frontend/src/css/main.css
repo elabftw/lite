@@ -9,6 +9,7 @@
 @import url('mobile-first.css');
 @import url('mobile-ui-polish.css');
 @import url('entries-workspace.css');
+@import url('editor-workspace.css');
 
 /* TODO: add stylelint */
 :root {

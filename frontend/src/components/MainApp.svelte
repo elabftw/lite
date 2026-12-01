@@ -649,30 +649,56 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 <!-- when using editor, the container becomes larger (side panel with uploads/metadata appears) -->
 <div class='container' class:editor-container={view === 'editor'} class:entries-workspace={view === 'index'}>
+  {#snippet editorSaveStatus()}
+    <span class='editor-save-state' class:entry-draft-status={hasUnsavedChanges && !savingEntry} role='status'>
+      {#if savingEntry}
+        Saving...
+      {:else if hasUnsavedChanges}
+        Unsaved changes
+      {:else if currentEntryId !== null}
+        <svg aria-hidden='true' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='m5 12 4 4L19 6'/></svg>
+        Saved locally
+      {:else}
+        Not saved yet
+      {/if}
+    </span>
+  {/snippet}
   <header class='app-header flex justify-between items-center mb-2' class:border-bottom={view === 'profile'} inert={entriesToDelete.length > 0}>
     <div class='w-100 text-ellipsis'>
       {#if view === 'index'}
         <h1>Entries</h1>
       {:else if view === 'editor'}
-        <div class='flex items-center gap-1'>
-          {#if linkedEntityType}
-            <h1 class='text-info'><span aria-hidden='true'><EntityTypeIcon type={linkedEntityType} /></span></h1>
-          {/if}
-          <div class='grid'>
-            <h1 class='text-ellipsis'>{entryTitle.trim() || 'Untitled entry'}</h1>
+        <div class='editor-heading'>
+          <div class='editor-title-row'>
+            {#if linkedEntityType}
+              <span class='editor-title-icon' aria-hidden='true'><EntityTypeIcon type={linkedEntityType} /></span>
+            {/if}
+            <h1 class='editor-title' aria-label={entryTitle.trim() || 'Untitled entry'}>
+              <input
+                {@attach autofocus}
+                required
+                id='entryTitle'
+                form='entry-editor-form'
+                type='text'
+                class='entry-title-input'
+                aria-label='Entry title'
+                bind:value={entryTitle}
+                placeholder='Untitled entry'
+              />
+            </h1>
+          </div>
+          <div class='editor-heading-meta'>
             <EntityCategoryStatus remoteDetails={selectedEntry?.remoteDetails} />
             {#if entryTags.length}
-              <div class='entry-tag-list mt-1'>
+              <div class='entry-tag-list'>
                 {#each entryTags as tag, i (i)}
                   <span class='entry-tag'>{tag}</span>
                 {/each}
               </div>
             {/if}
-            {#if hasUnsavedChanges}
-              <span class='entry-draft-status' role='status'>● Unsaved changes</span>
-            {:else if currentEntryId !== null}
-              <span class='entry-saved-status' role='status'>✓ Saved locally</span>
-            {/if}
+          </div>
+          <div class='editor-mobile-save-state'>
+            {@render editorSaveStatus()}
           </div>
         </div>
       {:else} <!-- view === 'profile' -->
@@ -917,68 +943,49 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <!-- VIEW EDITOR MODE -->
   {:else if view === 'editor'}
     <div inert={entriesToDelete.length > 0}>
-      <div class='panel entry-editor-toolbar flex justify-between mb-2'>
-          <button class='btn btn-secondary' type='button' onclick={openIndex} aria-label='Back' title='Back'><span aria-hidden='true'>←</span><span class='editor-action-label'>Back</span></button>
-          <div class='entry-editor-actions flex gap-1'>
+      <div class='entry-editor-toolbar editor-command-bar'>
+        <button class='btn btn-quiet' type='button' onclick={openIndex} aria-label='Back to entries'>
+          <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='m12 19-7-7 7-7M5 12h14'/></svg>
+          Entries
+        </button>
+        <div class='entry-editor-actions editor-command-actions'>
+          {#if remoteLinks.length > 0}
+            <button type='button' class='btn btn-quiet' onclick={() => { desktopEntryActionsOpen = false; openRemoteModal('pull'); }} aria-label='Pull from eLabFTW'>
+              <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 3v15m-5-5 5 5 5-5M5 21h14'/></svg>
+              Pull
+            </button>
+          {/if}
+          <button class='btn btn-quiet' type='button' disabled={!currentEntryId} onclick={() => { desktopEntryActionsOpen = false; openPushModal('single', currentEntryId); }} aria-label='Push to eLabFTW'>
+            <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 21V6m-5 5 5-5 5 5M5 3h14'/></svg>
+            Push
+          </button>
+          <details class='workspace-more editor-command-more' bind:open={desktopEntryActionsOpen}>
+            <summary class='btn btn-quiet' aria-label='More entry actions' title='More entry actions' onclick={() => desktopProfileOpen = false}>
+              <svg aria-hidden='true' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='5' cy='12' r='1'/><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/></svg>
+            </summary>
+            <div class='desktop-profile-popover'>
               {#if remoteLinks.length > 0}
-                <div class='entry-editor-remote-actions flex gap-1'>
-                  <button
-                    type='button'
-                    class='btn btn-secondary btn-external-link'
-                    aria-label='Open in eLabFTW'
-                    title={remoteLinks.length === 1
-                      ? `Open ${remoteLinks[0].type} #${remoteLinks[0].remoteId} on ${remoteLinks[0].siteUrl}`
-                      : 'Choose an eLabFTW instance'}
-                    onclick={() => openRemoteModal('open')}
-                  >
-                    <svg aria-hidden='true' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3h7v7M10 14 21 3M21 13v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h7'/></svg>
-                    <span class='editor-action-label'>Open in eLabFTW</span>
-                  </button>
-                  <button type='button' class='btn btn-secondary' onclick={() => openRemoteModal('pull')} aria-label='Pull' title='Pull'>
-                    <svg aria-hidden='true' width='1em' height='1em' viewBox='0 0 384 512'><path fill='currentColor' d='M169.4 502.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 402.7V32c0-17.7-14.3-32-32-32s-32 14.3-32 32v370.7L54.6 297.3c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z'/></svg>
-                    <span class='editor-action-label'>Pull</span>
-                  </button>
-                  <button type='button' class='btn btn-secondary btn-quiet'
-                          aria-label='Unlink'
-                          title='Remove the local sync link without deleting either entry'
-                          onclick={() => openRemoteModal('unlink')}>
-                    <svg aria-hidden='true' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m18.84 12.25 1.72-1.71a4 4 0 0 0-5.66-5.66l-1.72 1.71M5.16 11.75l-1.72 1.71a4 4 0 0 0 5.66 5.66l1.72-1.71M8 2v4M2 8h4m10 14v-4m6-2h-4'/></svg>
-                    <span class='editor-action-label'>Unlink</span>
-                  </button>
-                </div>
+                <button type='button' onclick={() => { desktopEntryActionsOpen = false; openRemoteModal('open'); }}>Open in eLabFTW</button>
+                <button type='button' title='Remove the local sync link without deleting either entry' onclick={() => { desktopEntryActionsOpen = false; openRemoteModal('unlink'); }}>Unlink entry</button>
               {/if}
-            <button class='btn btn-secondary' type='button' disabled={!currentEntryId}
-                    aria-label='Push' title='Push' onclick={() => openPushModal('single', currentEntryId)}>
-              <svg aria-hidden='true' width='1em' height='1em' viewBox='0 0 384 512'><path fill='currentColor' d='M214.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 109.3V480c0 17.7 14.3 32 32 32s32-14.3 32-32V109.3l105.4 105.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z'/></svg>
-              <span class='editor-action-label'>Push</span>
-            </button>
-            <button class='btn btn-quiet workspace-editor-delete' type='button' aria-label='Delete local entry' title='Delete local entry'
-              disabled={currentEntryId === null || savingEntry || remoteActionInProgress}
-              onclick={() => { if (currentEntryId !== null) requestDeleteEntries([{id: currentEntryId, title: entryTitle}], true); }}>
-              <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7'/></svg>
-            </button>
-            <button class='btn btn-primary' type='submit' form='entry-editor-form' disabled={savingEntry} aria-label='Save' title='Save'>
-              <svg aria-hidden='true' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/></svg>
-              <span class='editor-action-label'>Save</span>
+              <button type='button' class='editor-delete-action' disabled={currentEntryId === null || savingEntry || remoteActionInProgress}
+                onclick={() => { desktopEntryActionsOpen = false; if (currentEntryId !== null) requestDeleteEntries([{id: currentEntryId, title: entryTitle}], true); }}>
+                Delete local entry
+              </button>
+            </div>
+          </details>
+          <div class='editor-save-group'>
+            {@render editorSaveStatus()}
+            <button class='btn btn-primary' type='submit' form='entry-editor-form' disabled={savingEntry} aria-label='Save entry' onclick={() => desktopEntryActionsOpen = false}>
+              <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/></svg>
+              Save entry
             </button>
           </div>
+        </div>
       </div>
       <div class='editor-layout'>
-        <form id='entry-editor-form' class='panel' onsubmit={handleSubmit}>
-        <div>
-          <label for='entryTitle'>Title</label>
-          <input
-            {@attach autofocus}
-            required
-            id='entryTitle'
-            type='text'
-            class='input text-strong text-big'
-            bind:value={entryTitle}
-            placeholder='Title of your entry'
-          />
-        </div>
-
-        <div class='mt-2 mb-1'>
+        <form id='entry-editor-form' onsubmit={handleSubmit}>
+        <div class='editor-content-heading'>
           <span id='entryMainTextLabel' class='text-strong'>Content</span>
         </div>
         {#if entryContentType === 1}

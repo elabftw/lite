@@ -1,0 +1,266 @@
+/* The editor shares the flat workspace layout used by the entries list. */
+.container.editor-container {
+  padding-top: 1.75rem;
+}
+
+.editor-container .app-header {
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.editor-container .app-header > .w-100 {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+}
+
+.editor-container .profile-actions {
+  flex-shrink: 0;
+}
+
+.editor-heading {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.editor-title-row {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.editor-title-icon {
+  color: var(--orange);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 1.75rem;
+}
+
+.editor-container .app-header h1.editor-title {
+  flex: 1;
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.entry-title-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  border-radius: 0;
+  color: var(--soft-white);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  min-width: 0;
+  padding: 0.15rem 0 0.4rem;
+  width: 100%;
+}
+
+.entry-title-input::placeholder {
+  color: var(--light-gray);
+}
+
+.entry-title-input:hover,
+.entry-title-input:focus {
+  border-bottom-color: var(--orange-hover);
+}
+
+.entry-title-input:focus-visible {
+  outline: 2px solid var(--orange-light);
+  outline-offset: 3px;
+}
+
+.editor-heading-meta {
+  align-items: center;
+  color: var(--soft-white);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  gap: 0.75rem 1.5rem;
+  min-width: 0;
+}
+
+.editor-heading-meta:empty {
+  display: none;
+}
+
+.editor-heading-meta > :first-child {
+  flex-wrap: wrap;
+}
+
+.editor-heading-meta .catstat-dot {
+  height: 0.65rem;
+  margin: 0 0.35rem 0 0;
+  width: 0.65rem;
+}
+
+.editor-heading-meta .entry-tag-list {
+  gap: 0.5rem;
+}
+
+.editor-heading-meta .entry-tag {
+  font-size: 0.95rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.editor-mobile-save-state {
+  display: none;
+}
+
+.editor-save-state {
+  align-items: center;
+  color: var(--soft-white);
+  display: inline-flex;
+  font-size: 0.95rem;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.editor-save-state.entry-draft-status {
+  color: var(--orange-light);
+  font-weight: 700;
+}
+
+.editor-command-bar {
+  align-items: center;
+  border-bottom: 1px solid var(--border-soft);
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 0;
+}
+
+.editor-command-bar .btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.editor-command-bar .btn-quiet {
+  color: var(--soft-white);
+}
+
+.editor-command-actions,
+.editor-save-group {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.editor-save-group {
+  border-left: 1px solid var(--border-soft);
+  gap: 0.75rem;
+  padding-left: 0.75rem;
+}
+
+.editor-command-more .desktop-profile-popover .editor-delete-action {
+  color: var(--red-light);
+}
+
+.editor-container .editor-layout {
+  gap: 1.5rem;
+}
+
+.editor-container .editor-layout > form {
+  padding: 0;
+}
+
+.editor-content-heading {
+  font-size: 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.editor-container .editor-sidebar {
+  border-left: 1px solid var(--border-soft);
+  gap: 0;
+  padding-left: 1.25rem;
+}
+
+.editor-container .editor-sidebar .panel {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.75rem 0;
+}
+
+.editor-container .editor-sidebar .entry-panel-heading {
+  min-height: 44px;
+  padding: 0;
+}
+
+.editor-container .editor-sidebar .panel h3 {
+  font-size: 1rem;
+}
+
+.editor-container .editor-sidebar .entry-detail-content {
+  border-top: 0;
+  margin-top: 0.25rem;
+  padding-top: 0;
+}
+
+.editor-container .entry-info-row > :first-child,
+.editor-container .entry-readonly-row > :last-child {
+  color: var(--soft-white);
+}
+
+.editor-container .entry-info-row > :last-child {
+  min-width: 0;
+}
+
+.editor-container .entry-info-row > .flex {
+  flex-wrap: wrap;
+}
+
+@media (width <= 950px) {
+  .editor-container .editor-sidebar {
+    border-left: 0;
+    border-top: 1px solid var(--border-soft);
+    padding-left: 0;
+  }
+}
+
+@media (width <= 720px) {
+  .container.editor-container {
+    padding-top: 1rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .editor-container .app-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .editor-container .app-header h1.editor-title {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  .editor-heading {
+    gap: 0.65rem;
+  }
+
+  .editor-heading-meta {
+    gap: 0.65rem 1rem;
+  }
+
+  .editor-title-icon {
+    font-size: 1.35rem;
+  }
+
+  .editor-mobile-save-state {
+    display: block;
+  }
+
+  .editor-container .editor-layout {
+    gap: 1.25rem;
+  }
+}
