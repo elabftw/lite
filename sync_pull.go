@@ -540,7 +540,7 @@ func cleanupUnreferencedUploadFiles(profileUUID string, db *sql.DB, hashes []str
 			warnings = append(warnings, fmt.Sprintf("cleanup upload %s: %s", hash, err))
 			continue
 		}
-		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		if err := removeEncryptedUploadFile(path); err != nil {
 			warnings = append(warnings, fmt.Sprintf("cleanup upload %s: %s", hash, err))
 		}
 	}
@@ -550,6 +550,6 @@ func cleanupUnreferencedUploadFiles(profileUUID string, db *sql.DB, hashes []str
 
 func removeFiles(paths []string) {
 	for _, path := range paths {
-		_ = os.Remove(path)
+		_ = removeEncryptedUploadFile(path)
 	}
 }

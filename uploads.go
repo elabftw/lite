@@ -455,10 +455,9 @@ func (a *App) DeleteUpload(
 
 	committed = true
 
-	// Delete the en crypted file only if no uploads still reference it.
+	// Delete the encrypted file only if no uploads still reference it.
 	if remainingReferences == 0 {
-		if err := os.Remove(encryptedPath); err != nil &&
-			!errors.Is(err, os.ErrNotExist) {
+		if err := removeEncryptedUploadFile(encryptedPath); err != nil {
 			return fmt.Errorf("delete encrypted upload: %w", err)
 		}
 	}

@@ -128,6 +128,10 @@ func (a *App) UnlockProfile(profileUUID string, passphrase string) error {
 	a.activeProfileUUID = profileUUID
 	a.activeKey = key
 
+	if err := cleanupLegacyUploadFiles(profileUUID); err != nil {
+		log.Printf("cleanup legacy uploads: %v", err)
+	}
+
 	return nil
 }
 
