@@ -111,7 +111,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   let mobileProfileOpen = $state(false);
   let desktopProfileOpen = $state(false);
   let mobileGlobalActionsOpen = $state(false);
-  let entryToDelete = $state<{id: number; title: string} | null>(null);
+  type DeleteTarget = {id: number; title: string};
+  let selectedEntryIds = $state<number[]>([]);
+  let selectionMode = $state(false);
+  const selectedVisibleEntries = $derived(visibleEntries.filter(entry => selectedEntryIds.includes(entry.id)));
+  const allVisibleSelected = $derived(visibleEntries.length > 0 && selectedVisibleEntries.length === visibleEntries.length);
+  let entriesToDelete = $state<DeleteTarget[]>([]);
+  let deleteFromEditor = $state(false);
+  let desktopEntryActionsOpen = $state(false);
+  let openingEntry = $state(false);
   let deletingEntry = $state(false);
   let savingEntry = $state(false);
   let pendingLeave = $state<'index' | 'logout' | null>(null);
@@ -187,6 +195,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   async function openEntry(id: number): Promise<void> {
+    if (entriesToDelete.length || openingEntry) return;
+    openingEntry = true;
+    clearEntrySelection();
     if (view === 'index') entriesScrollY = window.scrollY;
     showAlert(null);
     currentEntryId = id;
@@ -195,6 +206,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
       view = 'editor';
     } catch (e: unknown) {
       showAlert({type: 'error', message: errorMessage(e)});
+    } finally {
+      openingEntry = false;
     }
   }
 
@@ -202,6 +215,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     loading = true;
     try {
       entries = await ListEntries(profileUuid);
+      selectedEntryIds = selectedEntryIds.filter(id => entries.some(entry => entry.id === id));
     } catch (e: unknown) {
       console.error(e);
       showAlert({type: 'error', message: errorMessage(e)});
@@ -211,6 +225,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   async function openIndex(): Promise<void> {
+    if (entriesToDelete.length || openingEntry) return;
+    clearEntrySelection();
     if (hasUnsavedChanges) {
       pendingLeave = 'index';
       return;
@@ -219,6 +235,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   async function logout(): Promise<void> {
+    if (entriesToDelete.length || openingEntry) return;
     if (hasUnsavedChanges) {
       pendingLeave = 'logout';
       return;
@@ -228,6 +245,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   // Start a blank entry using the profile's preferred editor
   function openEditor(): void {
+    if (entriesToDelete.length || openingEntry) return;
+    clearEntrySelection();
     if (view === 'index') entriesScrollY = window.scrollY;
     view = 'editor';
     entryTitle = '';
@@ -273,6 +292,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   function openProfileSettings(): void {
+    if (entriesToDelete.length || openingEntry) return;
+    clearEntrySelection();
     showAlert(null);
     if (view !== 'profile') profileSettingsReturnView = view;
     view = 'profile';
@@ -289,22 +310,77 @@ SPDX-License-Identifier: GPL-3.0-or-later
     return currentEntryId;
   }
 
-  function deleteEntry(id: number, title: string): void {
-    showAlert(null);
-    entryToDelete = {id, title};
+  function clearEntrySelection(): void {
+    selectedEntryIds = [];
+    selectionMode = false;
+    desktopEntryActionsOpen = false;
   }
 
-  async function confirmDeleteEntry(): Promise<void> {
-    if (!entryToDelete || deletingEntry) return;
+  function toggleEntrySelection(id: number): void {
+    selectedEntryIds = selectedEntryIds.includes(id)
+      ? selectedEntryIds.filter(selected => selected !== id)
+      : [...selectedEntryIds, id];
+  }
+
+  function toggleVisibleSelection(): void {
+    selectedEntryIds = allVisibleSelected ? [] : visibleEntries.map(entry => entry.id);
+  }
+
+  function setEntryFilter(filter: EntryFilter): void {
+    if (filter !== entryFilter) clearEntrySelection();
+    entryFilter = filter;
+  }
+
+  function requestDeleteEntries(targets: DeleteTarget[], fromEditor = false): void {
+    if (!targets.length || entriesToDelete.length || deletingEntry || openingEntry) return;
+    showAlert(null);
+    // Snapshot the exact local IDs confirmed by the user, never a live filter.
+    entriesToDelete = targets.map(({id, title}) => ({id, title}));
+    deleteFromEditor = fromEditor;
+  }
+
+  function cancelDeleteEntries(): void {
+    if (deletingEntry) return;
+    entriesToDelete = [];
+    deleteFromEditor = false;
+  }
+
+  async function confirmDeleteEntries(): Promise<void> {
+    if (!entriesToDelete.length || deletingEntry) return;
     deletingEntry = true;
+    const targets = [...entriesToDelete];
+    const fromEditor = deleteFromEditor;
+    const deleted: number[] = [];
+    const failures: string[] = [];
     try {
-      await DeleteEntry(profileUuid, entryToDelete.id);
-      entryToDelete = null;
-      await refreshEntries();
-    } catch (e: unknown) {
-      showAlert({type: 'error', message: errorMessage(e)});
+      // Reuse the existing local deletion API sequentially, including upload cleanup.
+      for (const target of targets) {
+        try {
+          await DeleteEntry(profileUuid, target.id);
+          deleted.push(target.id);
+        } catch (e: unknown) {
+          failures.push(errorMessage(e));
+        }
+      }
+      entries = entries.filter(entry => !deleted.includes(entry.id));
+      selectedEntryIds = selectedEntryIds.filter(id => !deleted.includes(id));
+      if (!selectedEntryIds.length) clearEntrySelection();
+      if (fromEditor && deleted.length) {
+        currentEntryId = null;
+        selectedEntry = null;
+        remoteLinks = [];
+        view = 'index';
+        await tick();
+        window.scrollTo(0, entriesScrollY);
+      }
+      if (failures.length) {
+        showAlert({type: 'error', message: `Deleted ${deleted.length} of ${targets.length} entries. ${failures.length} failed: ${failures[0]}`});
+      } else {
+        showAlert({type: 'success', message: deleted.length === 1 ? 'Entry deleted.' : `${deleted.length} entries deleted.`});
+      }
     } finally {
       deletingEntry = false;
+      cancelDeleteEntries();
     }
   }
 
@@ -363,17 +439,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
       if (pendingLeave) {
         event.preventDefault();
         pendingLeave = null;
-      } else if (entryToDelete) {
+      } else if (entriesToDelete.length) {
         event.preventDefault();
-        if (!deletingEntry) entryToDelete = null;
+        cancelDeleteEntries();
       } else if (importModalOpen || pushModalOpen || remoteModalMode) {
         // Do not navigate behind an open dialog.
         event.preventDefault();
-      } else if (mobileProfileOpen || mobileGlobalActionsOpen || desktopProfileOpen) {
+      } else if (mobileProfileOpen || mobileGlobalActionsOpen || desktopProfileOpen || desktopEntryActionsOpen) {
         event.preventDefault();
         mobileProfileOpen = false;
         mobileGlobalActionsOpen = false;
         desktopProfileOpen = false;
+        desktopEntryActionsOpen = false;
+      } else if (view === 'index' && (selectionMode || selectedEntryIds.length)) {
+        event.preventDefault();
+        clearEntrySelection();
       } else if (view === 'profile') {
         event.preventDefault();
         closeProfileSettings();
@@ -568,11 +648,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 </script>
 
 <!-- when using editor, the container becomes larger (side panel with uploads/metadata appears) -->
-<div class='container' class:editor-container={view === 'editor'}>
-  <header class='app-header flex justify-between items-center mb-2' class:border-bottom={view !== 'editor'}>
+<div class='container' class:editor-container={view === 'editor'} class:entries-workspace={view === 'index'}>
+  <header class='app-header flex justify-between items-center mb-2' class:border-bottom={view === 'profile'} inert={entriesToDelete.length > 0}>
     <div class='w-100 text-ellipsis'>
       {#if view === 'index'}
-        <h1>My Entries</h1>
+        <h1>Entries</h1>
       {:else if view === 'editor'}
         <div class='flex items-center gap-1'>
           {#if linkedEntityType}
@@ -601,6 +681,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
       {/if}
     </div>
 
+    {#if view === 'index'}
+      <button type='button' class='btn btn-quiet workspace-select-toggle'
+        aria-label={selectionMode || selectedEntryIds.length ? 'Cancel selection' : 'Select entries'}
+        aria-pressed={selectionMode || selectedEntryIds.length > 0} disabled={loading || openingEntry || !visibleEntries.length}
+        onclick={() => { if (selectionMode || selectedEntryIds.length) clearEntrySelection(); else selectionMode = true; }}>
+        {#if selectionMode || selectedEntryIds.length}
+          <svg aria-hidden='true' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='m6 6 12 12M18 6 6 18'/></svg>
+        {:else}
+          <svg aria-hidden='true' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='m3 6 2 2 4-4M3 14l2 2 4-4M12 6h9M12 14h9M12 20h9'/></svg>
+        {/if}
+      </button>
+    {/if}
     <div class='profile-actions flex gap-1 items-center'>
       <details class='desktop-profile-menu' bind:open={desktopProfileOpen}>
         <summary class='profile-pill flex items-center' aria-label={`Profile menu for ${profileName}`}>
@@ -628,16 +720,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   <!-- VIEW MODE -->
   <!-- Navigation appears only on phone-sized screens; the desktop header is unchanged. -->
-  <nav class='mobile-app-nav' class:keyboard-visible={keyboardVisible} class:with-primary-action={view !== 'profile'} aria-label='Main navigation'>
-    <button type='button' disabled={view === 'index'} aria-label='Back'
-      onclick={() => { mobileProfileOpen = false; mobileGlobalActionsOpen = false; if (view === 'profile') closeProfileSettings(); else void openIndex(); }}>
-      <svg aria-hidden='true' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m15 18-6-6 6-6'/></svg>
-      <span>Back</span>
-    </button>
+  <nav class='mobile-app-nav' class:keyboard-visible={keyboardVisible} class:with-primary-action={view === 'editor'} aria-label='Main navigation' inert={entriesToDelete.length > 0}>
+    {#if view !== 'index'}
+      <button type='button' aria-label='Back'
+        onclick={() => { mobileProfileOpen = false; mobileGlobalActionsOpen = false; if (view === 'profile') closeProfileSettings(); else void openIndex(); }}>
+        <svg aria-hidden='true' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m15 18-6-6 6-6'/></svg>
+        <span>Back</span>
+      </button>
+    {/if}
     <button type='button' class:active={view === 'index'} aria-current={view === 'index' ? 'page' : undefined}
       onclick={() => { mobileProfileOpen = false; mobileGlobalActionsOpen = false; void openIndex(); }}>
       <svg aria-hidden='true' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'/></svg>
-      <span>Home</span>
+      <span>Entries</span>
     </button>
     {#if view === 'index'}
       <button type='button' class='mobile-primary-action' disabled={!preferencesReady}
@@ -686,6 +780,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
           <svg aria-hidden='true' width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 21V6m-5 5 5-5 5 5M5 3h14'/></svg>
           Push to eLabFTW
         </button>
+        <button type='button' class='workspace-editor-delete' disabled={currentEntryId === null || savingEntry || remoteActionInProgress}
+          onclick={() => { mobileGlobalActionsOpen = false; if (currentEntryId !== null) requestDeleteEntries([{id: currentEntryId, title: entryTitle}], true); }}>
+          <svg aria-hidden='true' width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7'/></svg>
+          Delete local entry
+        </button>
         {:else}
           <p class='mobile-menu-hint'>Nothing to do here yet.</p>
         {/if}
@@ -712,102 +811,98 @@ SPDX-License-Identifier: GPL-3.0-or-later
   </nav>
 
   {#if view === 'index'}
-    <section class='panel entries-page' aria-label='Entries'>
-      <div class='mobile-entry-controls'>
-        <label class='mobile-entry-search'>
+    <section class='workspace-list' class:selection-mode={selectionMode || selectedEntryIds.length > 0} aria-label='Entries' inert={entriesToDelete.length > 0 || openingEntry}>
+      <div class='workspace-toolbar'>
+        <label class='workspace-search'>
           <svg aria-hidden='true' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.35-4.35'/></svg>
-          <input type='search' placeholder='Search entries...' aria-label='Search entries' bind:value={entrySearch} />
+          <input type='search' placeholder='Search entries...' aria-label='Search entries' bind:value={entrySearch} oninput={clearEntrySelection} />
         </label>
-        <div class='mobile-entry-filters' role='group' aria-label='Filter entries'>
-          <button type='button' class='entry-filter-option' class:active={entryFilter === 'all'} aria-pressed={entryFilter === 'all'} onclick={() => entryFilter = 'all'}>All</button>
-          <button type='button' class='entry-filter-option' class:active={entryFilter === 'experiment'} aria-pressed={entryFilter === 'experiment'} onclick={() => entryFilter = 'experiment'}>Experiments</button>
-          <button type='button' class='entry-filter-option' class:active={entryFilter === 'resource'} aria-pressed={entryFilter === 'resource'} onclick={() => entryFilter = 'resource'}>Resources</button>
+        <div class='workspace-desktop-actions'>
+          <button class='btn btn-secondary' type='button' aria-label='Import from eLabFTW' title='Import from eLabFTW' onclick={() => { showAlert(null); importModalOpen = true; }}>
+            <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 16V4m-5 7 5 5 5-5M5 20h14'/></svg>
+            Import
+          </button>
+          <button class='btn btn-primary' type='button' onclick={openEditor} disabled={!preferencesReady}>+ Create entry</button>
+          <details class='workspace-more' bind:open={desktopEntryActionsOpen}>
+            <summary class='btn btn-quiet' aria-label='More entry actions' title='More entry actions'>
+              <svg aria-hidden='true' width='20' height='20' viewBox='0 0 24 24' fill='currentColor'><circle cx='5' cy='12' r='1.5'/><circle cx='12' cy='12' r='1.5'/><circle cx='19' cy='12' r='1.5'/></svg>
+            </summary>
+            <div class='desktop-profile-popover'>
+              <button type='button' disabled={!entries.length} onclick={() => { desktopEntryActionsOpen = false; openPushModal('all'); }}>Push all to eLabFTW</button>
+            </div>
+          </details>
         </div>
-        <div class='mobile-entry-sort'>
-          <span class='description'>{visibleEntries.length} {visibleEntries.length === 1 ? 'entry' : 'entries'}</span>
-          <label for='entry-sort'>Sort by</label>
-          <select id='entry-sort' class='input' bind:value={entrySort}>
+      </div>
+      <div class='workspace-filters'>
+        <div class='workspace-tabs' role='group' aria-label='Filter entries'>
+          <button type='button' class:active={entryFilter === 'all'} aria-pressed={entryFilter === 'all'} onclick={() => setEntryFilter('all')}>All</button>
+          <button type='button' class:active={entryFilter === 'experiment'} aria-pressed={entryFilter === 'experiment'} onclick={() => setEntryFilter('experiment')}>Experiments</button>
+          <button type='button' class:active={entryFilter === 'resource'} aria-pressed={entryFilter === 'resource'} onclick={() => setEntryFilter('resource')}>Resources</button>
+        </div>
+        <label class='workspace-sort'>
+          <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M3 12h12M3 18h6'/></svg>
+          <select aria-label='Sort entries' title='Sort entries' bind:value={entrySort}>
             <option value='recent'>Last edited</option>
             <option value='oldest'>Oldest edited</option>
             <option value='created'>Recently created</option>
             <option value='title-asc'>Title A-Z</option>
             <option value='title-desc'>Title Z-A</option>
           </select>
-        </div>
-      </div>
-
-      <div class='entries-toolbar flex justify-end mb-2'>
-        <div class='entries-actions desktop-entry-actions flex gap-1'>
-          <button class='btn btn-secondary entry-action-button' type='button' aria-label='Import from eLabFTW' title='Import from eLabFTW' onclick={() => { showAlert(null); importModalOpen = true; }}>
-            <svg class='mobile-import-icon' aria-hidden='true' width='1.25em' height='1.25em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 16V4m-5 5 5-5 5 5M5 20h14'/></svg>
-            <span class='entry-action-label'>Import from eLabFTW</span>
-            <span class='mobile-import-label'>Import</span>
-          </button>
-          <button class='btn btn-primary entry-action-button' onclick={openEditor} disabled={!preferencesReady} aria-label='Create entry' title='Create entry'><span aria-hidden='true'>+</span><span class='entry-action-label'>Create entry</span></button>
-        </div>
+        </label>
       </div>
 
       {#if loading}
-        <div class='empty-state'>
-          Loading entries...
-        </div>
-      {:else if entries.length === 0}
-        <div class='empty-state'>
-          <div class='icon' aria-hidden='true'>✎</div>
+        <p class='workspace-empty' role='status'>Loading entries...</p>
+      {:else if !entries.length}
+        <div class='workspace-empty'>
           <h3>No entries yet</h3>
-          <p>Create your first entry to start writing.</p>
-          <button type='button' class='btn btn-primary mobile-empty-create' disabled={!preferencesReady} onclick={openEditor}>
-            + Create entry
-          </button>
+          <p class='description'>Create or import an entry to get started.</p>
         </div>
-      {:else if visibleEntries.length === 0}
-        <div class='empty-state'>
+      {:else if !visibleEntries.length}
+        <div class='workspace-empty'>
           <h3>No matching entries</h3>
-          <p>Try another search or filter.</p>
-          <button type='button' class='btn btn-secondary' onclick={() => { entrySearch = ''; entryFilter = 'all'; }}>Clear filters</button>
+          <p class='description'>Try another search or filter.</p>
+          <button type='button' class='btn btn-secondary' onclick={() => { entrySearch = ''; setEntryFilter('all'); clearEntrySelection(); }}>Clear filters</button>
         </div>
       {:else}
-        <div class='grid gap-1'>
-          {#each visibleEntries as e (e.id)}
-            <div class='entry-row flex gap-1'>
-              <button type='button' class='entry-card' onclick={() => openEntry(e.id)} disabled={!preferencesReady}>
-                <span class='icon-sm' aria-hidden='true'><EntityTypeIcon type={e.remoteType} /></span>
-                <span class='entry-card-details grid gap-03'>
-                <span class='text-ellipsis text-strong text-big'>
-                  {e.title || 'Untitled entry'}
-                </span>
-                <span class='description'>
-                  Last edited {toRelativeTime(e.modifiedAt)}
-                </span>
-                <EntityCategoryStatus remoteDetails={e.remoteDetails} />
-              </span>
-
-                <span class='entry-card-open text-orange text-strong' aria-hidden='true'>
-                Open &#8594;
-              </span>
-              </button>
-              <button type='button' class='btn btn-danger entry-delete-button' onclick={() => deleteEntry(e.id, e.title)}
-                      aria-label={`Delete ${e.title}`}>
-                <span aria-hidden='true'>&#128465;</span>
-              </button>
-            </div>
-          {/each}
+        <div class='workspace-list-heading' class:has-selection={selectedVisibleEntries.length > 0}>
+          <label class='workspace-check' title='Select all matching entries'>
+            <input type='checkbox' aria-label='Select all matching entries' checked={allVisibleSelected}
+              indeterminate={selectedVisibleEntries.length > 0 && !allVisibleSelected} onchange={toggleVisibleSelection} />
+          </label>
+          {#if selectedVisibleEntries.length || selectionMode}
+            <span class='workspace-count' aria-live='polite'>{selectedVisibleEntries.length} selected</span>
+            <button type='button' class='btn btn-quiet workspace-clear' onclick={clearEntrySelection}>Clear</button>
+            <button type='button' class='btn btn-danger workspace-delete' disabled={!selectedVisibleEntries.length || deletingEntry}
+              onclick={() => requestDeleteEntries(selectedVisibleEntries)}>
+              <svg aria-hidden='true' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7'/></svg>
+              Delete selected
+            </button>
+          {:else}
+            <span class='workspace-count'>{visibleEntries.length} {visibleEntries.length === 1 ? 'entry' : 'entries'}</span>
+            <span class='workspace-date-heading'>Last edited</span>
+          {/if}
         </div>
+        <ul class='workspace-rows'>
+          {#each visibleEntries as e (e.id)}
+            <li class='workspace-row' class:selected={selectedEntryIds.includes(e.id)}>
+              <label class='workspace-check'>
+                <input type='checkbox' aria-label={`Select ${e.title || 'Untitled entry'}`} checked={selectedEntryIds.includes(e.id)} onchange={() => toggleEntrySelection(e.id)} />
+              </label>
+              <button type='button' class='workspace-entry' aria-pressed={selectionMode || selectedEntryIds.length ? selectedEntryIds.includes(e.id) : undefined} disabled={!preferencesReady && !selectionMode && !selectedEntryIds.length}
+                onclick={() => { if (selectionMode || selectedEntryIds.length) toggleEntrySelection(e.id); else void openEntry(e.id); }}>
+                <span class='workspace-type' aria-hidden='true'><EntityTypeIcon type={e.remoteType} /></span>
+                <span class='workspace-entry-details'>
+                  <span class='workspace-entry-title'>{e.title || 'Untitled entry'}</span>
+                  <EntityCategoryStatus remoteDetails={e.remoteDetails} />
+                </span>
+                <span class='workspace-entry-date' title={`Last edited ${new Date(e.modifiedAt).toLocaleString()}`}>{toRelativeTime(e.modifiedAt)}</span>
+                <svg class='workspace-chevron' aria-hidden='true' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='m9 18 6-6-6-6'/></svg>
+              </button>
+            </li>
+          {/each}
+        </ul>
       {/if}
-      <div class='desktop-push-all flex justify-end mt-2 gap-1'>
-        {#if entries.length !== 0}
-          <button class='btn btn-secondary' onclick={() => openPushModal('all')}>Push all entries to eLabFTW</button>
-        {/if}
-      </div>
-      <div class='mobile-entry-dock'>
-        <button class='btn btn-secondary' type='button' onclick={() => { showAlert(null); importModalOpen = true; }}>
-          <svg aria-hidden='true' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 3v12m-5-5 5 5 5-5M5 20h14'/></svg>
-          Import
-        </button>
-        <button class='btn btn-primary' type='button' onclick={openEditor} disabled={!preferencesReady}>
-          <span aria-hidden='true'>+</span> Create entry
-        </button>
-      </div>
     </section>
     <!-- PROFILE SETTINGS -->
   {:else if view === 'profile'}
@@ -819,7 +914,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     />
     <!-- VIEW EDITOR MODE -->
   {:else if view === 'editor'}
-    <div>
+    <div inert={entriesToDelete.length > 0}>
       <div class='panel entry-editor-toolbar flex justify-between mb-2'>
           <button class='btn btn-secondary' type='button' onclick={openIndex} aria-label='Back' title='Back'><span aria-hidden='true'>←</span><span class='editor-action-label'>Back</span></button>
           <div class='entry-editor-actions flex gap-1'>
@@ -854,6 +949,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
                     aria-label='Push' title='Push' onclick={() => openPushModal('single', currentEntryId)}>
               <svg aria-hidden='true' width='1em' height='1em' viewBox='0 0 384 512'><path fill='currentColor' d='M214.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 109.3V480c0 17.7 14.3 32 32 32s32-14.3 32-32V109.3l105.4 105.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z'/></svg>
               <span class='editor-action-label'>Push</span>
+            </button>
+            <button class='btn btn-quiet workspace-editor-delete' type='button' aria-label='Delete local entry' title='Delete local entry'
+              disabled={currentEntryId === null || savingEntry || remoteActionInProgress}
+              onclick={() => { if (currentEntryId !== null) requestDeleteEntries([{id: currentEntryId, title: entryTitle}], true); }}>
+              <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7'/></svg>
             </button>
             <button class='btn btn-primary' type='submit' form='entry-editor-form' disabled={savingEntry} aria-label='Save' title='Save'>
               <svg aria-hidden='true' width='1em' height='1em' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'/><path d='M17 21v-8H7v8M7 3v5h8'/></svg>
@@ -969,13 +1069,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
       {/snippet}
     </Modal>
   {/if}
-  {#if entryToDelete}
-    <Modal title='Delete entry' onClose={() => { if (!deletingEntry) entryToDelete = null; }}>
-      <p>Delete "{entryToDelete.title || 'Untitled entry'}"? This cannot be undone.</p>
+  {#if entriesToDelete.length}
+    <Modal title={entriesToDelete.length === 1 ? 'Delete entry' : `Delete ${entriesToDelete.length} entries`} onClose={cancelDeleteEntries}>
+      {#if entriesToDelete.length === 1}
+        <p>Delete "{entriesToDelete[0].title || 'Untitled entry'}" from this device?</p>
+      {:else}
+        <p>Delete the {entriesToDelete.length} selected entries from this device?</p>
+      {/if}
+      <p class='description'>Local entries and their local data will be removed. Remote entries in eLabFTW are not deleted. This cannot be undone.</p>
+      {#if deleteFromEditor && hasUnsavedChanges}
+        <p>Unsaved changes to this entry will also be lost.</p>
+      {/if}
       {#snippet actions()}
-        <button class='btn btn-secondary' type='button' disabled={deletingEntry} onclick={() => entryToDelete = null}>Cancel</button>
-        <button class='btn btn-danger' type='button' disabled={deletingEntry} onclick={confirmDeleteEntry}>
-          {deletingEntry ? 'Deleting...' : 'Delete entry'}
+        <button class='btn btn-secondary' type='button' disabled={deletingEntry} onclick={cancelDeleteEntries}>Cancel</button>
+        <button class='btn btn-danger' type='button' disabled={deletingEntry} onclick={confirmDeleteEntries}>
+          {deletingEntry ? 'Deleting...' : entriesToDelete.length === 1 ? 'Delete entry' : `Delete ${entriesToDelete.length} entries`}
         </button>
       {/snippet}
     </Modal>
