@@ -13,6 +13,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"log"
 	"net/url"
 	"os"
 	"strings"
@@ -126,6 +127,10 @@ func (a *App) UnlockProfile(profileUUID string, passphrase string) error {
 
 	a.activeProfileUUID = profileUUID
 	a.activeKey = key
+
+	if err := cleanupLegacyUploadFiles(profileUUID); err != nil {
+		log.Printf("cleanup legacy uploads: %v", err)
+	}
 
 	return nil
 }
@@ -413,6 +418,14 @@ func (a *App) DeleteEntry(profileUUID string, id int64) error {
 	}
 	defer db.Close()
 
+	uploadFilesMu.Lock()
+	defer uploadFilesMu.Unlock()
+
+	uploads, err := listEntryUploadsFromDB(db, id)
+	if err != nil {
+		return err
+	}
+
 	tx, err := db.Begin()
 	if err != nil {
 		return fmt.Errorf("begin delete entry transaction: %w", err)
@@ -442,6 +455,15 @@ func (a *App) DeleteEntry(profileUUID string, id int64) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit delete entry transaction: %w", err)
 	}
+
+	hashes := make([]string, 0, len(uploads))
+	for _, upload := range uploads {
+		hashes = append(hashes, upload.Hash)
+	}
+	for _, warning := range cleanupUnreferencedUploadFiles(profileUUID, db, hashes) {
+		log.Print(warning)
+	}
+
 	return nil
 }
 
