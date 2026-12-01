@@ -66,7 +66,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   });
   let entryContentType = $state<1 | 2>(1);
   let entries = $state<main.EntrySummary[]>([]);
-  type EntryFilter = 'all' | 'experiment' | 'resource';
+  type EntryFilter = 'all' | 'experiment' | 'resource' | 'untyped';
   type EntrySort = 'recent' | 'oldest' | 'title-asc' | 'title-desc' | 'created';
   let entrySearch = $state('');
   let entryFilter = $state<EntryFilter>('all');
@@ -74,7 +74,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   const visibleEntries = $derived.by(() => {
     const query = entrySearch.trim().toLocaleLowerCase();
     return entries
-      .filter((entry) => (entryFilter === 'all' || entry.remoteType === entryFilter) &&
+      .filter((entry) => (entryFilter === 'all' || (entryFilter === 'untyped'
+        ? entry.remoteType !== 'experiment' && entry.remoteType !== 'resource'
+        : entry.remoteType === entryFilter)) &&
         (!query || (entry.title || '').toLocaleLowerCase().includes(query) || String(entry.id).includes(query)))
       .sort((a, b) => {
         if (entrySort === 'title-asc' || entrySort === 'title-desc') {
@@ -675,7 +677,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
             {/if}
             <h1 class='editor-title' aria-label={entryTitle.trim() || 'Untitled entry'}>
               <input
-                {@attach autofocus}
+                {@attach currentEntryId === null ? autofocus : undefined}
                 required
                 id='entryTitle'
                 form='entry-editor-form'
@@ -864,6 +866,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
           <button type='button' class:active={entryFilter === 'all'} aria-pressed={entryFilter === 'all'} onclick={() => setEntryFilter('all')}>All</button>
           <button type='button' class:active={entryFilter === 'experiment'} aria-pressed={entryFilter === 'experiment'} onclick={() => setEntryFilter('experiment')}>Experiments</button>
           <button type='button' class:active={entryFilter === 'resource'} aria-pressed={entryFilter === 'resource'} onclick={() => setEntryFilter('resource')}>Resources</button>
+          <button type='button' class:active={entryFilter === 'untyped'} aria-pressed={entryFilter === 'untyped'} onclick={() => setEntryFilter('untyped')}>No type</button>
         </div>
         <label class='workspace-sort'>
           <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M3 12h12M3 18h6'/></svg>
