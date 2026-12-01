@@ -841,7 +841,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         </div>
         <label class='workspace-sort'>
           <svg aria-hidden='true' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M3 12h12M3 18h6'/></svg>
-          <select aria-label='Sort entries' title='Sort entries' bind:value={entrySort}>
+          <select class='input' aria-label='Sort entries' title='Sort entries' bind:value={entrySort}>
             <option value='recent'>Last edited</option>
             <option value='oldest'>Oldest edited</option>
             <option value='created'>Recently created</option>
@@ -866,9 +866,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
         </div>
       {:else}
         <div class='workspace-list-heading' class:has-selection={selectedVisibleEntries.length > 0}>
-          <label class='workspace-check' title='Select all matching entries'>
+          <label class='workspace-check checkbox-row' title='Select all matching entries'>
             <input type='checkbox' aria-label='Select all matching entries' checked={allVisibleSelected}
               indeterminate={selectedVisibleEntries.length > 0 && !allVisibleSelected} onchange={toggleVisibleSelection} />
+            <span class='checkbox-box' aria-hidden='true'></span>
           </label>
           {#if selectedVisibleEntries.length || selectionMode}
             <span class='workspace-count' aria-live='polite'>{selectedVisibleEntries.length} selected</span>
@@ -886,8 +887,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <ul class='workspace-rows'>
           {#each visibleEntries as e (e.id)}
             <li class='workspace-row' class:selected={selectedEntryIds.includes(e.id)}>
-              <label class='workspace-check'>
+              <label class='workspace-check checkbox-row'>
                 <input type='checkbox' aria-label={`Select ${e.title || 'Untitled entry'}`} checked={selectedEntryIds.includes(e.id)} onchange={() => toggleEntrySelection(e.id)} />
+                <span class='checkbox-box' aria-hidden='true'></span>
               </label>
               <button type='button' class='workspace-entry' aria-pressed={selectionMode || selectedEntryIds.length ? selectedEntryIds.includes(e.id) : undefined} disabled={!preferencesReady && !selectionMode && !selectedEntryIds.length}
                 onclick={() => { if (selectionMode || selectedEntryIds.length) toggleEntrySelection(e.id); else void openEntry(e.id); }}>

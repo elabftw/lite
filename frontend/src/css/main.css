@@ -239,8 +239,8 @@ a, .link-button {
 }
 
 .description {
-  color: var(--light-gray);
-  font-size: 0.95rem;
+  color: var(--soft-white);
+  font-size: 1rem;
 }
 
 .text-big {
