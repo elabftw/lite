@@ -1,6 +1,7 @@
 /* The editor shares the flat workspace layout used by the entries list. */
 .container.editor-container {
   padding-top: 1.75rem;
+  width: min(1780px, calc(100vw - 3rem));
 }
 
 .editor-container .app-header {
@@ -99,15 +100,6 @@
   width: 0.65rem;
 }
 
-.editor-heading-meta .entry-tag-list {
-  gap: 0.5rem;
-}
-
-.editor-heading-meta .entry-tag {
-  font-size: 0.95rem;
-  padding: 0.25rem 0.5rem;
-}
-
 .editor-mobile-save-state {
   display: none;
 }
@@ -162,16 +154,15 @@
   padding-left: 0.75rem;
 }
 
-.editor-command-more .desktop-profile-popover .editor-delete-action {
-  color: var(--red-light);
-}
-
-.editor-container .editor-layout {
+.editor-layout {
+  align-items: start;
+  display: grid;
   gap: 1.5rem;
+  grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
 }
 
-.editor-container .editor-layout > form {
-  padding: 0;
+.editor-layout > * {
+  min-width: 0;
 }
 
 .editor-content-heading {
@@ -181,6 +172,7 @@
 
 .editor-container .editor-sidebar {
   border-left: 1px solid var(--border-soft);
+  display: grid;
   gap: 0;
   padding-left: 1.25rem;
 }
@@ -195,12 +187,17 @@
 }
 
 .editor-container .editor-sidebar .entry-panel-heading {
+  align-items: center;
+  display: flex;
+  gap: .5rem;
+  justify-content: space-between;
   min-height: 44px;
   padding: 0;
 }
 
 .editor-container .editor-sidebar .panel h3 {
   font-size: 1rem;
+  margin: 0;
 }
 
 .editor-container .editor-sidebar .entry-detail-content {
@@ -209,7 +206,76 @@
   padding-top: 0;
 }
 
+.editor-sidebar summary {
+  list-style: none;
+}
+
+.editor-sidebar summary::-webkit-details-marker {
+  display: none;
+}
+
+.editor-sidebar details .entry-chevron {
+  transition: transform .2s ease;
+}
+
+.editor-sidebar details[open] .entry-chevron {
+  transform: rotate(180deg);
+}
+
+.entry-info-row {
+  display: grid;
+  gap: .4rem;
+  grid-template-columns: minmax(85px, 1fr) minmax(0, 1.5fr);
+  margin-top: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.editor-sidebar .uploads-grid {
+  flex-direction: column;
+  gap: .65rem;
+}
+
+.editor-sidebar .upload-icon {
+  font-size: 2rem;
+}
+
+.entry-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  white-space: normal;
+}
+
+.entry-tag {
+  background: var(--dark-blue-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  color: var(--soft-white);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  padding: 0.25rem 0.5rem;
+}
+
+.entry-pull-source {
+  overflow-wrap: anywhere;
+}
+
+.entry-readonly-row {
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: .45rem 0;
+}
+
+.entry-readonly-row:last-child {
+  border-bottom: 0;
+}
+
 .editor-container .entry-info-row > :first-child,
+.editor-container .entry-info-row > :last-child,
 .editor-container .entry-readonly-row > :last-child {
   color: var(--soft-white);
 }
@@ -222,7 +288,23 @@
   flex-wrap: wrap;
 }
 
+.unsaved-leave-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.unsaved-leave-actions .btn {
+  flex: 1 1 8rem;
+  min-height: 48px;
+}
+
 @media (width <= 950px) {
+  .editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .editor-container .editor-sidebar {
     border-left: 0;
     border-top: 1px solid var(--border-soft);
@@ -232,7 +314,9 @@
 
 @media (width <= 720px) {
   .container.editor-container {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
     padding-top: 1rem;
+    scroll-padding-bottom: 1.5rem;
     width: calc(100% - 1.5rem);
   }
 
@@ -260,7 +344,37 @@
     display: block;
   }
 
-  .editor-container .editor-layout {
+  /* Entry commands are available in the bottom navigation on mobile. */
+  .editor-command-bar {
+    display: none;
+  }
+
+  .editor-layout {
     gap: 1.25rem;
+  }
+
+  .editor-layout,
+  .editor-sidebar {
+    min-width: 0;
+  }
+
+  .editor-layout textarea,
+  .editor-layout .tox-tinymce,
+  .editor-layout [class~="EasyMDEContainer"] {
+    max-width: 100%;
+  }
+
+  .entry-readonly-row.entry-metadata-row {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .entry-metadata-row > :last-child {
+    white-space: pre-line;
+  }
+
+  .unsaved-leave-actions {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 }

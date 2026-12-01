@@ -81,24 +81,6 @@
   white-space: nowrap;
 }
 
-.workspace-more {
-  position: relative;
-}
-
-.workspace-more summary {
-  color: var(--soft-white);
-  list-style: none;
-  min-width: 44px;
-}
-
-.workspace-more summary::-webkit-details-marker {
-  display: none;
-}
-
-.workspace-more .desktop-profile-popover {
-  width: max-content;
-}
-
 .workspace-filters {
   border-bottom: 1px solid var(--border-soft);
   justify-content: space-between;
@@ -159,11 +141,6 @@
   padding-bottom: 0.45rem;
   padding-top: 0.45rem;
   width: 11rem;
-}
-
-.workspace-sort option {
-  background: var(--dark-blue-2);
-  color: var(--soft-white);
 }
 
 .workspace-list-heading {
@@ -233,7 +210,6 @@
 
 .workspace-check {
   align-items: center;
-  cursor: pointer;
   display: flex;
   flex: 0 0 36px;
   justify-content: center;
@@ -244,22 +220,6 @@
 .workspace-check .checkbox-box {
   height: 1.2rem;
   width: 1.2rem;
-}
-
-/* Match the existing TLS checkbox, including a mixed select-all state. */
-.workspace-check input:indeterminate + .checkbox-box {
-  background: var(--orange);
-  border-color: var(--orange-hover);
-}
-
-.workspace-check input:indeterminate + .checkbox-box::after {
-  color: var(--dark-blue);
-  content: '−';
-}
-
-.workspace-check input:focus-visible + .checkbox-box {
-  outline: 2px solid var(--orange-light);
-  outline-offset: 3px;
 }
 
 .workspace-entry {
@@ -337,11 +297,6 @@
   margin: 0 0 0.5rem;
 }
 
-.btn.workspace-editor-delete,
-.mobile-global-actions-popover button.workspace-editor-delete {
-  color: var(--red-light);
-}
-
 @media (width <= 720px) {
   .container.entries-workspace {
     padding: 0.75rem 0 calc(4.75rem + env(safe-area-inset-bottom));
@@ -406,7 +361,6 @@
     align-items: start;
     gap: 0.2rem 0.55rem;
     grid-template-columns: 24px minmax(0, 1fr) 16px;
-    min-height: 58px;
     padding: 0.55rem 0.25rem;
   }
 
@@ -431,6 +385,11 @@
     align-self: center;
     grid-column: 3;
     grid-row: 1 / 3;
+  }
+
+  /* The header's selection toggle already provides a clear action on mobile. */
+  .workspace-list-heading .workspace-clear {
+    display: none;
   }
 }
 
@@ -457,12 +416,5 @@
 
   .workspace-list-heading .workspace-delete {
     font-size: 0.95rem;
-  }
-}
-
-@media (width <= 720px) {
-  /* The header's selection toggle already provides a clear action on mobile. */
-  .workspace-list-heading .workspace-clear {
-    display: none;
   }
 }

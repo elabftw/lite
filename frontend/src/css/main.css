@@ -5,14 +5,11 @@
 @import url('main-app.css');
 @import url('easymde.css');
 @import url('uploads.css');
-@import url('entry-editor.css');
 @import url('mobile-first.css');
-@import url('mobile-ui-polish.css');
 @import url('entries-workspace.css');
 @import url('editor-workspace.css');
 @import url('mobile-keyboard.css');
 
-/* TODO: add stylelint */
 :root {
   /* base */
   --page-bg: #1b2636;
@@ -111,12 +108,6 @@ p, span {
   text-align: center;
 }
 
-#logo {
-  display: block;
-  margin: auto;
-  padding: 4% 0 0;
-}
-
 /* Main page - entry titles */
 ul {
   list-style: none;
@@ -177,14 +168,6 @@ a, .link-button {
   display: grid;
 }
 
-.flex-row-center {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: center;
-  margin-top: 1rem;
-}
-
 .justify-between {
   justify-content: space-between;
 }
@@ -197,17 +180,8 @@ a, .link-button {
   display: flex;
 }
 
-.flex-column {
-  flex-direction: column;
-}
-
 .items-center {
   align-items: center;
-}
-
-.flex-auto {
-  flex: 0 0 auto;
-  margin-top: 0.25rem;
 }
 
 .gap-1 {
@@ -230,10 +204,6 @@ a, .link-button {
   color: var(--success-text);
 }
 
-.text-info {
-  color: var(--info-text);
-}
-
 .text-ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -243,10 +213,6 @@ a, .link-button {
 .description {
   color: var(--soft-white);
   font-size: 1rem;
-}
-
-.text-big {
-  font-size: 1.2rem;
 }
 
 .w-100 {
@@ -264,11 +230,6 @@ a, .link-button {
 .border-bottom {
   border-bottom: 1px solid var(--border-soft);
   padding-bottom: 1.25rem;
-}
-
-.border-top {
-  border-top: 1px solid var(--border-soft);
-  padding-top: 1rem;
 }
 
 /* modal elements */

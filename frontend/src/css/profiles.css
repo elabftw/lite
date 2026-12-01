@@ -11,17 +11,6 @@ summary {
   cursor: pointer;
 }
 
-@media (width <= 720px) {
-  .panel-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .panel-header .btn {
-    width: 100%;
-  }
-}
-
 /* Local authentication. Keep the same flow on desktop and touch devices. */
 .auth-shell {
   display: grid;
