@@ -5,7 +5,7 @@
 
 .entries-workspace .app-header {
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
 }
 
 .entries-workspace .app-header h1 {
@@ -30,7 +30,7 @@
 }
 
 .workspace-toolbar {
-  margin-bottom: 0.55rem;
+  margin-bottom: 1rem;
 }
 
 .workspace-search {
@@ -350,7 +350,7 @@
   .entries-workspace .app-header {
     align-items: center;
     flex-direction: row;
-    margin-bottom: 0.65rem;
+    margin-bottom: 1rem;
   }
 
   .entries-workspace .workspace-select-toggle {
