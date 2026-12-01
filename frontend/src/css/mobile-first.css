@@ -226,11 +226,14 @@
     border-top: 1px solid var(--border-soft);
     bottom: 0;
     box-shadow: 0 -12px 25px rgb(0 0 0 / 12%);
+    display: none;
+    gap: 0.65rem;
+    grid-template-columns: 1fr 1fr;
     left: 0;
     padding: 0.75rem max(1rem, env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom));
     position: fixed;
     right: 0;
-    z-index: 20;
+    z-index: 30;
   }
 
   /* Entries list: secondary actions stay in a reachable bottom dock. */
@@ -356,13 +359,6 @@
     margin: 0;
     max-width: 155px;
     min-height: 44px;
-  }
-
-  .mobile-entry-dock {
-    display: none;
-    gap: 0.65rem;
-    grid-template-columns: 1fr 1fr;
-    z-index: 30;
   }
 
   .mobile-entry-dock .btn {
