@@ -42,7 +42,18 @@ log new instances, edit existing and delete. You can test the API as well
 
   let formOpen = $state(false);
   let instanceForm: HTMLFormElement | undefined = $state();
+  let addInstanceButton: HTMLButtonElement | undefined = $state();
+  const editButtons = $state<Record<number, HTMLButtonElement | undefined>>({});
   let saving = $state(false);
+
+  async function restoreFormFocus(instanceId: number | null): Promise<void> {
+    await tick();
+    if (formOpen || saving) return;
+    const editButton = instanceId === null ? undefined : editButtons[instanceId];
+    // The original Edit button may no longer exist after refreshing the list.
+    const target = editButton && !editButton.disabled ? editButton : addInstanceButton;
+    target?.focus();
+  }
 
   async function revealForm(): Promise<void> {
     formOpen = true;
@@ -71,6 +82,7 @@ log new instances, edit existing and delete. You can test the API as well
   // save or update an instance
   async function saveInstance(): Promise<void> {
     if (saving) return;
+    const instanceId = editingInstanceId;
     saving = true;
     showAlert({
       type: 'info',
@@ -92,6 +104,7 @@ log new instances, edit existing and delete. You can test the API as well
       showAlert({type: 'error', message: errorMessage(e)});
     } finally {
       saving = false;
+      if (!formOpen) await restoreFormFocus(instanceId);
     }
   }
 
@@ -108,6 +121,7 @@ log new instances, edit existing and delete. You can test the API as well
       showAlert({type: 'error', message: errorMessage(e)});
     } finally {
       saving = false;
+      if (!formOpen) await restoreFormFocus(null);
     }
   }
 
@@ -139,8 +153,10 @@ log new instances, edit existing and delete. You can test the API as well
   }
 
   function cancelEditInstance(): void {
+    const instanceId = editingInstanceId;
     resetForm();
     showAlert(null);
+    void restoreFormFocus(instanceId);
   }
 
   function resetForm(): void {
@@ -163,7 +179,7 @@ log new instances, edit existing and delete. You can test the API as well
       <p class='description'>Connect to eLabFTW to import and push entries.</p>
     </div>
     {#if !formOpen}
-      <button class='btn btn-primary' type='button' disabled={saving} onclick={addInstance}>+ Add instance</button>
+      <button bind:this={addInstanceButton} class='btn btn-primary' type='button' disabled={saving} onclick={addInstance}>+ Add instance</button>
     {/if}
   </div>
 
@@ -233,7 +249,7 @@ log new instances, edit existing and delete. You can test the API as well
           </div>
           <div class='settings-row-actions'>
             <button type='button' class='btn btn-quiet' aria-label={`Test connection to ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => testInstance(instance.id)}>Test connection</button>
-            <button type='button' class='btn btn-secondary' aria-label={`Edit ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => editInstance(instance)}>Edit</button>
+            <button bind:this={editButtons[instance.id]} type='button' class='btn btn-secondary' aria-label={`Edit ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => editInstance(instance)}>Edit</button>
           </div>
         </li>
       {/each}

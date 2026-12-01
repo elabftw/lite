@@ -66,6 +66,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   });
   let entryContentType = $state<1 | 2>(1);
   let entries = $state<main.EntrySummary[]>([]);
+  let entriesRequestId = 0;
   type EntryFilter = 'all' | 'experiment' | 'resource' | 'untyped';
   type EntrySort = 'recent' | 'oldest' | 'title-asc' | 'title-desc' | 'created';
   let entrySearch = $state('');
@@ -213,15 +214,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   async function refreshEntries(): Promise<void> {
+    const requestId = ++entriesRequestId;
     loading = true;
     try {
-      entries = await ListEntries(profileUuid);
+      const result = await ListEntries(profileUuid);
+      // Only the latest request may update the list or its selection.
+      if (requestId !== entriesRequestId) return;
+      entries = result;
       selectedEntryIds = selectedEntryIds.filter(id => entries.some(entry => entry.id === id));
     } catch (e: unknown) {
+      if (requestId !== entriesRequestId) return;
       console.error(e);
       showAlert({type: 'error', message: errorMessage(e)});
     } finally {
-      loading = false;
+      if (requestId === entriesRequestId) loading = false;
     }
   }
 
@@ -366,6 +372,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
       entries = entries.filter(entry => !deleted.includes(entry.id));
       selectedEntryIds = selectedEntryIds.filter(id => !deleted.includes(id));
       if (!selectedEntryIds.length) clearEntrySelection();
+      // Supersede any list request started before the successful deletions.
+      if (deleted.length) await refreshEntries();
       if (fromEditor && deleted.length) {
         currentEntryId = null;
         selectedEntry = null;
