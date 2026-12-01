@@ -619,7 +619,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 </script>
 
 <!-- when using editor, the container becomes larger (side panel with uploads/metadata appears) -->
-<div class='container' class:editor-container={view === 'editor'} class:entries-workspace={view === 'index'}>
+<div class='container' class:editor-container={view === 'editor'} class:entries-workspace={view === 'index'} class:settings-workspace={view === 'profile'}>
   {#snippet editorSaveStatus()}
     <span class='editor-save-state' class:entry-draft-status={hasUnsavedChanges && !savingEntry} role='status'>
       {#if savingEntry}
@@ -634,7 +634,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       {/if}
     </span>
   {/snippet}
-  <header class='app-header flex justify-between items-center mb-2' class:border-bottom={view === 'profile'} inert={entriesToDelete.length > 0}>
+  <header class='app-header flex justify-between items-center mb-2' inert={entriesToDelete.length > 0}>
     <div class='w-100 text-ellipsis'>
       {#if view === 'index'}
         <h1>Entries</h1>
@@ -673,8 +673,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
           </div>
         </div>
       {:else} <!-- view === 'profile' -->
-        <h1>Profile settings</h1>
-        <h2>Manage preferences for {profileName}.</h2>
+        <h1>Settings</h1>
       {/if}
     </div>
 
@@ -717,14 +716,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   <!-- VIEW MODE -->
   <!-- Navigation appears only on phone-sized screens; the desktop header is unchanged. -->
-  <nav class='mobile-app-nav' class:with-primary-action={view === 'editor'} aria-label='Main navigation' inert={entriesToDelete.length > 0}>
-    {#if view !== 'index'}
-      <button type='button' aria-label='Back'
-        onclick={() => { mobileProfileOpen = false; mobileGlobalActionsOpen = false; if (view === 'profile') closeProfileSettings(); else void openIndex(); }}>
-        <svg aria-hidden='true' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m15 18-6-6 6-6'/></svg>
-        <span>Back</span>
-      </button>
-    {/if}
+  <nav class='mobile-app-nav' class:with-primary-action={view !== 'profile'} aria-label='Main navigation' inert={entriesToDelete.length > 0}>
     <button type='button' class:active={view === 'index'} aria-current={view === 'index' ? 'page' : undefined}
       onclick={() => { mobileProfileOpen = false; mobileGlobalActionsOpen = false; void openIndex(); }}>
       <svg aria-hidden='true' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'/></svg>
@@ -743,7 +735,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <span>Save entry</span>
       </button>
     {/if}
-    <details class='mobile-global-actions-menu' bind:open={mobileGlobalActionsOpen}>
+    <details class='mobile-global-actions-menu' hidden={view === 'profile'} bind:open={mobileGlobalActionsOpen}>
       <summary aria-label='Actions menu' onclick={() => mobileProfileOpen = false}>
         <svg aria-hidden='true' width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='5' cy='12' r='1'/><circle cx='12' cy='12' r='1'/><circle cx='19' cy='12' r='1'/></svg>
         <span>Actions</span>
@@ -782,8 +774,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
           <svg aria-hidden='true' width='19' height='19' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7'/></svg>
           Delete local entry
         </button>
-        {:else}
-          <p class='mobile-menu-hint'>Nothing to do here yet.</p>
         {/if}
       </div>
     </details>

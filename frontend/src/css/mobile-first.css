@@ -30,7 +30,7 @@
     border-top: 1px solid var(--border-soft);
     bottom: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     left: 0;
     padding: 0.35rem max(1rem, env(safe-area-inset-right)) calc(0.35rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     position: fixed;
@@ -39,7 +39,7 @@
   }
 
   .mobile-app-nav.with-primary-action {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .mobile-app-nav > button,
@@ -175,19 +175,9 @@
     width: min(17rem, calc(100vw - 2rem));
   }
 
-  .mobile-menu-hint {
-    color: var(--light-gray);
-    margin: 0;
-    padding: 0.75rem;
-  }
-
   /* Keep disabled nav controls less prominent than enabled actions. */
   .mobile-app-nav > button:disabled {
     opacity: 0.35;
-  }
-
-  .profile-settings {
-    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
   /* Dialogs become bottom sheets. Their actions stay visible when scrolled. */
@@ -226,14 +216,5 @@
   .modal input,
   .modal select {
     min-width: 0;
-  }
-
-  /* Settings stay readable at phone widths. */
-  .profile-settings .panel {
-    border-radius: 16px;
-  }
-
-  .profile-settings form .btn {
-    min-height: 44px;
   }
 }
