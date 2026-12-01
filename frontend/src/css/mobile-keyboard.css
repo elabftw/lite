@@ -1,0 +1,27 @@
+/* Only active while a software keyboard reduces the visible viewport. */
+.mobile-keyboard-open body {
+  padding-bottom: var(--mobile-keyboard-inset, 0px);
+}
+
+.mobile-keyboard-open .mobile-app-nav {
+  display: none;
+}
+
+/* Fixed bottom sheets must fit in the visual viewport, not behind the keyboard. */
+.mobile-keyboard-open .modal-backdrop,
+.mobile-keyboard-open .tox .tox-dialog-wrap {
+  bottom: auto;
+  height: var(--mobile-visible-height);
+  top: var(--mobile-visible-top, 0px);
+}
+
+.mobile-keyboard-open .modal,
+.mobile-keyboard-open .tox .tox-dialog {
+  max-height: calc(var(--mobile-visible-height) - 1rem);
+  overflow-y: auto;
+}
+
+/* Sticky action buttons can otherwise cover a focused field in a short dialog. */
+.mobile-keyboard-open .modal footer {
+  position: static;
+}

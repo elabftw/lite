@@ -9,6 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <script>
+  import { onMount } from 'svelte';
+  import { installMobileKeyboard } from './utils/mobileKeyboard';
   import ProfileSelector from './components/ProfileSelector/ProfileSelector.svelte';
   import MainApp from './components/MainApp.svelte';
   import Alert from './components/Alert.svelte';
@@ -16,6 +18,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   let appState = $state('select-profile');
   let activeProfile = $state(null);
   let activeProfileName = $state(null);
+
+  onMount(installMobileKeyboard);
 </script>
 
 <main>

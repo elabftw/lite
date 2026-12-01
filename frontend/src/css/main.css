@@ -10,6 +10,7 @@
 @import url('mobile-ui-polish.css');
 @import url('entries-workspace.css');
 @import url('editor-workspace.css');
+@import url('mobile-keyboard.css');
 
 /* TODO: add stylelint */
 :root {

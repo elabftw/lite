@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import tinymce from 'tinymce/tinymce';
   import type { Editor } from 'tinymce/tinymce';
+  import { requestMobileInputVisibility } from '../utils/mobileKeyboard';
   import 'tinymce/models/dom';
   import 'tinymce/icons/default';
   import 'tinymce/themes/silver';
@@ -54,6 +55,9 @@
           instance.setContent(value);
           syncingFromProps = false;
         });
+
+        // Events inside TinyMCE's iframe do not bubble to the application.
+        instance.on('focus keyup input NodeChange', requestMobileInputVisibility);
 
         instance.on('input change undo redo', () => {
           if (!destroyed && !syncingFromProps) {

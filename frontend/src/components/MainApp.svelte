@@ -129,7 +129,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     title: '', body: '', contentType: 1,
   });
   let profileSettingsReturnView = $state<'index' | 'editor'>('index');
-  let keyboardVisible = $state(false);
   let online = $state(true);
   let entriesScrollY = 0;
   const hasUnsavedChanges = $derived(
@@ -395,26 +394,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     void loadPreferences();
 
     const updateConnectivity = () => { online = navigator.onLine; };
-    // TinyMCE keeps its iframe focused after iOS dismisses the keyboard. Track
-    // the actual available viewport height rather than focus on a touch device.
-    let fullViewportHeight = window.visualViewport?.height ?? window.innerHeight;
-    let viewportWidth = window.visualViewport?.width ?? window.innerWidth;
-    const updateKeyboard = () => {
-      const viewport = window.visualViewport;
-      const height = viewport?.height ?? window.innerHeight;
-      const width = viewport?.width ?? window.innerWidth;
-      // Recalibrate after an orientation change; support Android WebViews that
-      // resize the layout viewport as well as iOS visual-viewport resizing.
-      if (Math.abs(width - viewportWidth) > 80) {
-        viewportWidth = width;
-        fullViewportHeight = height;
-      }
-      fullViewportHeight = Math.max(fullViewportHeight, height);
-      const editing = document.activeElement?.matches('input, textarea, select, iframe, [contenteditable="true"]');
-      keyboardVisible = Boolean(window.matchMedia('(max-width: 720px)').matches && editing &&
-        fullViewportHeight - height > 140);
-    };
-    const updateKeyboardAfterBlur = () => { window.requestAnimationFrame(updateKeyboard); };
     let touchStart: {x: number; y: number} | null = null;
     const touchBegin = (event: TouchEvent) => {
       touchStart = null;
@@ -469,11 +448,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     window.addEventListener('offline', updateConnectivity);
     window.addEventListener('beforeunload', beforeUnload);
     window.addEventListener('elabftw:native-back', nativeBack);
-    window.addEventListener('focusin', updateKeyboard);
-    window.addEventListener('focusout', updateKeyboardAfterBlur);
-    window.visualViewport?.addEventListener('resize', updateKeyboard);
-    window.visualViewport?.addEventListener('scroll', updateKeyboard);
-    window.addEventListener('resize', updateKeyboard);
     window.addEventListener('touchstart', touchBegin, {passive: true});
     window.addEventListener('touchend', touchEnd, {passive: true});
 
@@ -482,11 +456,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
       window.removeEventListener('offline', updateConnectivity);
       window.removeEventListener('beforeunload', beforeUnload);
       window.removeEventListener('elabftw:native-back', nativeBack);
-      window.removeEventListener('focusin', updateKeyboard);
-      window.removeEventListener('focusout', updateKeyboardAfterBlur);
-      window.visualViewport?.removeEventListener('resize', updateKeyboard);
-      window.visualViewport?.removeEventListener('scroll', updateKeyboard);
-      window.removeEventListener('resize', updateKeyboard);
       window.removeEventListener('touchstart', touchBegin);
       window.removeEventListener('touchend', touchEnd);
     };
@@ -748,7 +717,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
   <!-- VIEW MODE -->
   <!-- Navigation appears only on phone-sized screens; the desktop header is unchanged. -->
-  <nav class='mobile-app-nav' class:keyboard-visible={keyboardVisible} class:with-primary-action={view === 'editor'} aria-label='Main navigation' inert={entriesToDelete.length > 0}>
+  <nav class='mobile-app-nav' class:with-primary-action={view === 'editor'} aria-label='Main navigation' inert={entriesToDelete.length > 0}>
     {#if view !== 'index'}
       <button type='button' aria-label='Back'
         onclick={() => { mobileProfileOpen = false; mobileGlobalActionsOpen = false; if (view === 'profile') closeProfileSettings(); else void openIndex(); }}>

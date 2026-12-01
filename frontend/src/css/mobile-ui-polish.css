@@ -221,11 +221,6 @@
     grid-template-columns: 1fr;
   }
 
-  /* Avoid covering the active input when the software keyboard is visible. */
-  .mobile-app-nav.keyboard-visible {
-    display: none;
-  }
-
   .container.editor-container {
     scroll-padding-bottom: 1.5rem;
   }
