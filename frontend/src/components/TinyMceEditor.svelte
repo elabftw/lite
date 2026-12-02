@@ -41,6 +41,9 @@
       menubar: false,
       plugins: 'lists link table code accordion',
       toolbar: 'undo redo | blocks | bold italic | forecolor backcolor | bullist numlist | link table accordion | code',
+      mobile: {
+        toolbar_mode: 'floating',
+      },
       height: 480,
       branding: false,
       promotion: false,
