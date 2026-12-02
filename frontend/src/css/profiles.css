@@ -7,31 +7,378 @@
   padding: 0 1rem 0 0;
 }
 
-/* when clicking a profile to unlock it */
-.auth-unlock-card {
-  border: 0;
-  border-radius: 0 0 20px 20px ;
-  box-shadow: 0 14px 36px var(--dark-blue-3);
-  padding: 1.5rem;
-  transform: translateY(-30px);
-}
-
 summary {
   cursor: pointer;
 }
 
+/* Local authentication. Keep the same flow on desktop and touch devices. */
+.auth-shell {
+  display: grid;
+  gap: 1rem;
+  margin: 0 auto;
+  max-width: 420px;
+  padding: clamp(1.5rem, 7vh, 4rem) 0 2rem;
+  text-align: left;
+  width: calc(100% - 2rem);
+}
+
+.auth-brand {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.auth-brand img {
+  display: block;
+  height: auto;
+  max-width: 170px;
+  width: 65%;
+}
+
+.auth-brand span {
+  color: var(--orange);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.auth-card {
+  background: var(--surface-dark-soft);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px var(--dark-blue-3);
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.75rem;
+}
+
+.auth-heading {
+  text-align: center;
+}
+
+.auth-card h1 {
+  font-size: clamp(1.65rem, 5vw, 2rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.auth-heading p,
+.auth-status {
+  color: var(--light-gray);
+  font-size: 0.95rem;
+  margin: 0.35rem 0 0;
+  text-align: center;
+}
+
+.auth-form,
+.auth-fields {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.auth-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.auth-field .input {
+  margin: 0;
+  min-height: 48px;
+}
+
+.auth-field .password-toggle {
+  min-height: 44px;
+  min-width: 44px;
+  right: 0;
+}
+
+.auth-profile-picker {
+  min-width: 0;
+  position: relative;
+}
+
+.auth-profile-picker .input {
+  padding-left: 3.1rem;
+  text-overflow: ellipsis;
+}
+
+.auth-avatar {
+  background: var(--orange);
+  border-radius: 7px;
+  color: var(--orange-dark);
+  display: grid;
+  font-size: 0.8rem;
+  font-weight: 800;
+  height: 30px;
+  left: 0.65rem;
+  place-items: center;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+}
+
+.auth-card .btn {
+  min-height: 48px;
+  width: 100%;
+}
+
+.auth-footer {
+  align-items: center;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.3rem;
+  justify-content: center;
+  padding-top: 0.5rem;
+  text-align: center;
+}
+
+.auth-footer span {
+  color: var(--light-gray);
+  font-size: 0.9rem;
+}
+
+.auth-link,
+.auth-manage {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.9rem;
+  gap: 0.4rem;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.3rem 0.2rem;
+}
+
+.auth-link {
+  color: var(--orange);
+  font-weight: 700;
+}
+
+.auth-manage {
+  color: var(--light-gray);
+  justify-self: center;
+  padding: 0.3rem 0.75rem;
+}
+
+.auth-link:hover,
+.auth-manage:hover {
+  color: var(--orange-light);
+  text-decoration: underline;
+}
+
+.auth-link:focus-visible,
+.auth-manage:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.auth-link:disabled,
+.auth-manage:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.auth-delete-warning,
+.auth-error {
+  color: var(--red-light);
+  font-size: 0.9rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 480px) {
+  .auth-shell {
+    padding: max(1.5rem, env(safe-area-inset-top)) 0 max(1.5rem, env(safe-area-inset-bottom));
+    width: calc(100% - 2rem);
+  }
+
+  .auth-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0.5rem 0;
+  }
+}
+
+/* Settings use the same flat surface and separators as the entries workspace. */
+.container.settings-workspace {
+  padding-top: 1.75rem;
+  width: min(960px, calc(100vw - 3rem));
+}
+
+.settings-workspace .app-header {
+  margin-bottom: 1.5rem;
+}
+
+.settings-workspace .app-header h1 {
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.profile-settings {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.settings-return {
+  justify-self: start;
+}
+
+.settings-section {
+  border-bottom: 1px solid var(--border-soft);
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  padding-bottom: 1.5rem;
+}
+
+.settings-section-heading,
+.settings-preference,
+.settings-instance-row,
+.settings-form-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  justify-content: space-between;
+}
+
+.settings-section-heading h2 {
+  color: var(--soft-white);
+  font-size: 1.3rem;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.settings-section p {
+  margin: 0.35rem 0 0;
+}
+
+.settings-preference > div {
+  min-width: 0;
+}
+
+.settings-preference-controls,
+.settings-row-actions,
+.settings-save-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.settings-preference-controls {
+  flex: 0 1 24rem;
+}
+
+.settings-preference-controls .input {
+  flex: 1 1 11rem;
+  margin: 0;
+  min-height: 44px;
+  min-width: 0;
+  width: auto;
+}
+
+.profile-settings .btn {
+  min-height: 44px;
+}
+
+.settings-instance-form {
+  border-bottom: 1px solid var(--border-soft);
+  border-top: 1px solid var(--border-soft);
+  min-width: 0;
+  padding: 1rem 0 1.25rem;
+  scroll-margin-top: 1rem;
+}
+
+.settings-instance-form h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.settings-instance-fields {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.settings-save-actions {
+  margin-left: auto;
+}
+
+.settings-form-actions .settings-delete {
+  color: var(--red-light);
+}
+
+.settings-instance-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-instance-row {
+  border-top: 1px solid var(--border-soft);
+  padding: 0.8rem 0;
+}
+
+.settings-instance-row > div:first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.settings-version {
+  margin: 0;
+}
+
 @media (width <= 720px) {
-  .profile-shell {
-    padding: 1.5rem 0;
-    width: min(100% - 2rem, 1120px);
+  .container.settings-workspace {
+    padding-top: 1rem;
+    width: calc(100% - 2rem);
   }
 
-  .panel-header {
-    align-items: flex-start;
-    flex-direction: column;
+  .profile-settings {
+    gap: 1.25rem;
   }
 
-  .panel-header .btn {
+  .settings-section {
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .settings-preference-controls {
+    flex-basis: 100%;
+  }
+
+  .settings-row-actions {
+    justify-content: flex-start;
+  }
+
+  .settings-form-actions,
+  .settings-save-actions {
     width: 100%;
+  }
+
+  .settings-save-actions .btn {
+    flex: 1;
   }
 }

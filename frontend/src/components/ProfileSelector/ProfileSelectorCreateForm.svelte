@@ -9,57 +9,59 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <script lang='ts'>
-  import { autofocus, preventDefaultSubmit } from '../../utils/helpers';
-  import PasswordInput from "../PasswordInput.svelte";
+  import { preventDefaultSubmit } from '../../utils/helpers';
+  import PasswordInput from '../PasswordInput.svelte';
 
   type Props = {
+    firstProfile: boolean;
+    busy: boolean;
     closeAddProfile: () => void;
     confirmAddProfile: (name: string, passphrase: string) => void | Promise<void>;
   };
 
-  let {closeAddProfile, confirmAddProfile}: Props = $props();
-
+  let {firstProfile, busy, closeAddProfile, confirmAddProfile}: Props = $props();
   let name = $state('');
   let passphrase = $state('');
+  let confirmation = $state('');
+  let attempted = $state(false);
+  const mismatch = $derived(attempted && passphrase !== confirmation);
 
-  const handleSubmit = preventDefaultSubmit(() => confirmAddProfile(name, passphrase));
+  const handleSubmit = preventDefaultSubmit(() => {
+    attempted = true;
+    if (passphrase !== confirmation) return;
+    return confirmAddProfile(name, passphrase);
+  });
 </script>
 
-<section class='panel profile-create'>
-  <form onsubmit={handleSubmit}>
-    <h1>Create a profile</h1>
-    <h2 class='mb-2'>Add a new local profile for your entries.</h2>
+<section class='auth-card' aria-labelledby='auth-create-title'>
+  <header class='auth-heading'>
+    <h1 id='auth-create-title'>{firstProfile ? 'Get started' : 'Create a profile'}</h1>
+    {#if firstProfile}<p>Create your first local profile.</p>{/if}
+  </header>
 
-    <div>
-      <label for='profileName'>Profile name</label>
-      <input
-        required
-        {@attach autofocus}
-        placeholder='Username'
-        class='input'
-        id='profileName'
-        bind:value={name}
-      />
-    </div>
-
-    <div>
-      <label for='profilePassphrase' class='mt-2'>Passphrase</label>
-      <PasswordInput
-        id='profilePassphrase'
-        bind:value={passphrase}
-        required
-        placeholder='Passphrase'
-      />
-    </div>
-
-    <div class='profile-create-actions flex gap-1 mt-2 justify-end'>
-      <button type='button' class='btn btn-secondary' onclick={closeAddProfile}>
-        Cancel
-      </button>
-
-      <button type='submit' class='btn btn-primary'>
-        Add profile
-      </button>
-    </div>
+  <form class='auth-form' onsubmit={handleSubmit}>
+    <fieldset class='auth-fields' disabled={busy}>
+      <div class='auth-field'>
+        <label for='profileName'>Profile name</label>
+        <input required placeholder='Enter your name' class='input' id='profileName' bind:value={name} />
+      </div>
+      <div class='auth-field'>
+        <label for='profilePassphrase'>Passphrase</label>
+        <PasswordInput id='profilePassphrase' bind:value={passphrase} required placeholder='Choose a passphrase' />
+      </div>
+      <div class='auth-field'>
+        <label for='confirmPassphrase'>Confirm passphrase</label>
+        <PasswordInput id='confirmPassphrase' bind:value={confirmation} required placeholder='Repeat your passphrase' />
+        {#if mismatch}<p class='auth-error' role='alert'>Passphrases do not match.</p>{/if}
+      </div>
+      <button type='submit' class='btn btn-primary'>{busy ? 'Creating…' : 'Create profile'}</button>
+    </fieldset>
   </form>
+
+  {#if !firstProfile}
+    <footer class='auth-footer'>
+      <span>Already have a profile?</span>
+      <button class='auth-link' type='button' disabled={busy} onclick={closeAddProfile}>Sign in</button>
+    </footer>
+  {/if}
 </section>

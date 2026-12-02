@@ -62,14 +62,25 @@ label {
   border-color: var(--orange);
 }
 
-.checkbox-row input:checked + .checkbox-box {
+.checkbox-row input:checked + .checkbox-box,
+.checkbox-row input:indeterminate + .checkbox-box {
   background: var(--orange);
   border-color: var(--orange-hover);
 }
 
-.checkbox-row input:checked + .checkbox-box::after {
+.checkbox-row input:checked + .checkbox-box::after,
+.checkbox-row input:indeterminate + .checkbox-box::after {
   color: var(--dark-blue);
   content: '✓';
+}
+
+.checkbox-row input:indeterminate + .checkbox-box::after {
+  content: '−';
+}
+
+.checkbox-row input:focus-visible + .checkbox-box {
+  outline: 2px solid var(--orange-light);
+  outline-offset: 3px;
 }
 
 select.input {

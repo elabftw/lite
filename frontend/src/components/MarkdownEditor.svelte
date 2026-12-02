@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import EasyMDE from 'easymde';
+  import { requestMobileInputVisibility } from '../utils/mobileKeyboard';
   import 'easymde/dist/easymde.min.css';
 
   type Props = {
@@ -24,12 +25,16 @@
 
     editor.value(value);
 
+    editor.codemirror.on('focus', requestMobileInputVisibility);
+    editor.codemirror.on('cursorActivity', requestMobileInputVisibility);
     editor.codemirror.on('change', () => {
       const next = editor.value();
       onChange?.(next);
     });
 
     return () => {
+      editor.codemirror.off('focus', requestMobileInputVisibility);
+      editor.codemirror.off('cursorActivity', requestMobileInputVisibility);
       editor.toTextArea();
     };
   });

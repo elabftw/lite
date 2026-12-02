@@ -1,76 +1,15 @@
-.header-subtitle {
-  color: var(--orange);
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  margin: 0 0 0.35rem;
-  text-transform: uppercase;
-}
-
-.icon, .icon-sm, .profile-avatar {
-  background: var(--blue-glow-soft);
-  border-radius: 10px;
-  color: var(--orange);
-  display: grid;
-  font-size: 1.35rem;
-  height: 64px;
-  place-items: center;
-  width: 64px;
-}
-
-.icon-sm, .profile-avatar {
-  transform: scale(.8);
-}
-
-.profile-empty-add {
-  border: 0;
-  cursor: pointer;
-}
-
+/* Shared workspace components. */
 .profile-avatar {
   background: var(--orange);
+  border-radius: 10px;
   color: var(--orange-dark);
-  font-weight: 900;
-  transform: scale(.7) translateX(-12px);
-}
-
-.entry-card {
-  align-items: center;
-  background: var(--dark-blue-4);
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  color: inherit;
-  cursor: pointer;
   display: grid;
-  gap: 1rem;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  padding: 1rem;
-  text-align: left;
-  transition: background-color 0.12s ease,
-  border-color 0.12s ease,
-  transform 0.12s ease;
-  width: 100%;
-}
-
-.entry-card:hover {
-  background: var(--dark-blue-2);
-  border-color: var(--orange-hover);
-  transform: translateY(-2px);
-}
-
-.entry-card:focus-visible {
-  border-color:  var(--orange-hover);
-  box-shadow: 0 0 0 3px var(--orange-shadow);
-  outline: none;
-}
-
-.entry-card.active {
-  background: var(--dark-blue-2);
-  border-color: rgb(250 185 91 / 58%);
-}
-
-.entry-card.masked {
-  opacity: 0.5;
+  font-size: 1.35rem;
+  font-weight: 900;
+  height: 64px;
+  place-items: center;
+  transform: scale(.7) translateX(-12px);
+  width: 64px;
 }
 
 .empty-state {
@@ -79,185 +18,134 @@
   place-items: center;
 }
 
-.mobile-import-icon,
-.mobile-import-label {
+.offline-status {
+  background: var(--dark-blue-2);
+  border: 1px solid var(--orange);
+  border-radius: 10px;
+  color: var(--orange-light);
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.catstat-dot {
+  background-color: var(--light-gray);
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  height: .85rem;
+  margin: .5rem .5rem 0 0;
+  width: .85rem;
+}
+
+/* Profile and overflow menus share the same surface and action styles. */
+.desktop-profile-menu,
+.workspace-more {
+  position: relative;
+}
+
+.desktop-profile-menu > summary,
+.workspace-more summary {
+  list-style: none;
+}
+
+.desktop-profile-menu > summary {
+  cursor: pointer;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding-right: 0.9rem;
+}
+
+.workspace-more summary {
+  color: var(--soft-white);
+  min-width: 44px;
+}
+
+.desktop-profile-menu > summary::-webkit-details-marker,
+.workspace-more summary::-webkit-details-marker,
+.mobile-profile-menu > summary::-webkit-details-marker,
+.mobile-global-actions-menu > summary::-webkit-details-marker {
   display: none;
 }
 
-/* Keep entry actions usable even when the desktop window is narrow. */
-.entry-editor-toolbar,
-.entry-editor-actions,
-.entry-editor-remote-actions {
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.desktop-profile-chevron {
+  color: var(--light-gray);
+  transition: transform 0.15s ease;
 }
 
-.entry-editor-toolbar .btn {
+.desktop-profile-menu[open] .desktop-profile-chevron {
+  transform: rotate(180deg);
+}
+
+.desktop-profile-menu > summary:focus-visible {
+  box-shadow: var(--dark-blue-shadow);
+  outline: none;
+}
+
+.desktop-profile-popover,
+.mobile-profile-popover,
+.mobile-global-actions-popover {
+  background: var(--dark-blue);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 40%);
+  position: absolute;
+  right: 0;
+  z-index: 45;
+}
+
+.desktop-profile-popover {
+  border-radius: 12px;
+  min-width: 180px;
+  padding: 0.35rem;
+  top: calc(100% + 0.4rem);
+}
+
+.workspace-more .desktop-profile-popover {
+  width: max-content;
+}
+
+.desktop-profile-popover button,
+.mobile-profile-popover button,
+.mobile-global-actions-popover button {
   align-items: center;
-  display: inline-flex;
-  gap: 0.4rem;
-  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: var(--soft-white);
+  display: flex;
+  text-align: left;
+  width: 100%;
 }
 
-/* Allow settings panels and forms to shrink to the viewport. */
-.profile-settings,
-.profile-settings form.grid {
-  grid-template-columns: minmax(0, 1fr);
+.desktop-profile-popover button {
+  border-radius: 8px;
+  cursor: pointer;
+  gap: 0.7rem;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
 }
 
-.profile-settings .panel {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.desktop-profile-popover button:hover,
+.desktop-profile-popover button:focus-visible,
+.mobile-profile-popover button:hover,
+.mobile-profile-popover button:focus-visible,
+.mobile-global-actions-popover button:hover,
+.mobile-global-actions-popover button:focus-visible {
+  background: var(--dark-blue-2);
+}
+
+.desktop-profile-popover button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.mobile-global-actions-popover button.workspace-editor-delete,
+.editor-command-more .desktop-profile-popover .editor-delete-action {
+  color: var(--red-light);
 }
 
 @media (width <= 720px) {
-  .entry-editor-remote-actions {
-    display: contents;
-  }
-
-  .entry-editor-toolbar .editor-action-label {
-    display: none;
-  }
-
-  .entry-editor-toolbar .btn {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0.65rem;
-  }
-
-  .entry-editor-actions {
-    justify-content: flex-end;
-    min-width: 0;
-  }
-
   .app-header {
     align-items: stretch;
     flex-direction: column;
     gap: 1rem;
-  }
-
-  .profile-actions {
-    gap: 0.5rem;
-    justify-content: flex-end;
-  }
-
-  .profile-actions .profile-pill {
-    gap: 0.4rem;
-    min-width: 0;
-  }
-
-  .profile-actions > button {
-    flex-shrink: 0;
-  }
-
-  .profile-actions > button:first-of-type {
-    margin-left: auto;
-  }
-
-  .profile-actions .profile-avatar {
-    flex-shrink: 0;
-    height: 40px;
-    transform: none;
-    width: 40px;
-  }
-
-  .profile-actions .text-strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .entries-toolbar {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .entries-summary {
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .entries-summary .icon {
-    flex-shrink: 0;
-    height: 44px;
-    width: 44px;
-  }
-
-  .entries-actions {
-    flex-shrink: 0;
-    gap: 0.5rem;
-  }
-
-  .entry-action-button {
-    min-width: 42px;
-    padding: 0.6rem;
-  }
-
-  .entry-action-label {
-    display: none;
-  }
-
-  .mobile-import-icon {
-    display: block;
-  }
-
-  .mobile-import-label {
-    display: inline;
-  }
-
-  .profile-settings .panel .justify-between {
-    flex-wrap: wrap;
-  }
-
-  /* The whole card is tappable, so the extra Open label is redundant on mobile. */
-  .entry-row {
-    align-items: flex-start;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .entry-row .entry-card {
-    align-items: start;
-    gap: 0.65rem;
-    grid-template-columns: 40px minmax(0, 1fr);
-    min-width: 0;
-    padding: 0.75rem;
-  }
-
-  .entry-row .icon-sm {
-    height: 40px;
-    transform: none;
-    width: 40px;
-  }
-
-  .entry-card-details {
-    min-width: 0;
-  }
-
-  .entry-card-details .text-ellipsis {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  .entry-card-details > .flex {
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-  }
-
-  .entry-card-open {
-    display: none;
-  }
-
-  .entry-delete-button {
-    align-self: flex-start;
-    flex-shrink: 0;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0.65rem;
-  }
-
-  .app-header h1.text-ellipsis {
-    overflow-wrap: anywhere;
-    white-space: normal;
   }
 }

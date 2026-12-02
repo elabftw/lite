@@ -10,56 +10,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 <script lang='ts'>
   import { preventDefaultSubmit } from '../../utils/helpers';
-  import PasswordInput from "../PasswordInput.svelte";
+  import PasswordInput from '../PasswordInput.svelte';
 
   type Props = {
-    clearProfileSelection: () => void;
-    unlock: (passphrase: string) => void | Promise<void>;
-    deleteSelectedProfile: (passphrase: string) => void | Promise<void>;
+    busy: boolean;
+    managing: boolean;
+    submit: (passphrase: string) => void | Promise<void>;
   };
 
-  let {
-    clearProfileSelection,
-    unlock,
-    deleteSelectedProfile
-  }: Props = $props();
-
+  let {busy, managing, submit}: Props = $props();
   let passphrase = $state('');
 
-  const handleSubmit = preventDefaultSubmit(() => unlock(passphrase));
+  const handleSubmit = preventDefaultSubmit(() => submit(passphrase));
+  // Do not automatically open the software keyboard on touch devices.
+  const focusOnMount = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches;
 </script>
 
-<section>
-  <form class='auth-unlock-card' onsubmit={handleSubmit}>
-    <div>
-      <label for='unlockPassphrase' class='text-big mt-2'>Passphrase</label>
+<form class='auth-form' onsubmit={handleSubmit}>
+  <fieldset class='auth-fields' disabled={busy}>
+    <div class='auth-field'>
+      <label for='unlockPassphrase'>Passphrase</label>
       <PasswordInput
-        autofocus
+        autofocus={!managing && focusOnMount}
         id='unlockPassphrase'
         bind:value={passphrase}
         required
-        placeholder='Enter your passphrase to continue.'
+        placeholder='Enter your passphrase'
       />
     </div>
-
-    <div class='flex gap-1 mt-2 justify-end'>
-      <button class='btn btn-secondary' type='button' onclick={clearProfileSelection}>
-        Cancel
-      </button>
-
-      <button class='btn btn-primary' type='submit'>
-        Unlock
-      </button>
-    </div>
-
-    <details class='border-top mt-2'>
-      <summary class='text-orange'>Danger zone</summary>
-
-      <div class='mt-2'>
-        <button class='btn btn-danger' type='button' onclick={() => deleteSelectedProfile(passphrase)}>
-          Delete profile
-        </button>
-      </div>
-    </details>
-  </form>
-</section>
+    <button class={managing ? 'btn btn-danger' : 'btn btn-primary'} type='submit'>
+      {managing ? (busy ? 'Deleting…' : 'Delete profile') : (busy ? 'Signing in…' : 'Sign in')}
+    </button>
+  </fieldset>
+</form>

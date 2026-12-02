@@ -46,31 +46,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 </script>
 
-<div class='profile-settings grid gap-1'>
-<section class='panel'>
-  <div class='border-bottom mb-2'>
-    <button type='button' class='btn btn-secondary' onclick={onBack}>← Back</button>
-  </div>
-  <form onsubmit={preventDefaultSubmit(savePreference)} class='grid gap-1'>
-    <div>
-      <label for='preferredEditor'>Default editor for new entries</label>
-      <select id='preferredEditor' class='input' bind:value={selectedEditor}>
-        <option value='tinymce'>TinyMCE (rich text)</option>
-        <option value='markdown'>Markdown</option>
-      </select>
+<div class='profile-settings'>
+  <button type='button' class='btn btn-quiet settings-return' onclick={onBack}>
+    <span aria-hidden='true'>←</span> Back to workspace
+  </button>
+  <section class='settings-section' aria-labelledby='editor-preferences-heading'>
+    <div class='settings-section-heading'>
+      <h2 id='editor-preferences-heading'>Editor preferences</h2>
     </div>
-    <p>
-      Existing entries automatically open in their original editor. Content is never automatically converted.
-    </p>
-    <div class='flex justify-end'>
-      <button type='submit' class='btn btn-primary' disabled={saving || selectedEditor === preferredEditor}>
-        {saving ? 'Saving...' : 'Save preference'}
-      </button>
-    </div>
-  </form>
-</section>
-<InstancesView {profileUuid} />
-{#if appVersion}
-  <p class='description'>eLabFTW lite · Version: {appVersion}</p>
-{/if}
+    <form onsubmit={preventDefaultSubmit(savePreference)} class='settings-preference'>
+      <div>
+        <label for='preferredEditor'>Default editor for new entries</label>
+        <p id='preferred-editor-help' class='description'>Existing entries keep their original editor.</p>
+      </div>
+      <div class='settings-preference-controls'>
+        <select id='preferredEditor' class='input' bind:value={selectedEditor} aria-describedby='preferred-editor-help'>
+          <option value='tinymce'>TinyMCE (rich text)</option>
+          <option value='markdown'>Markdown</option>
+        </select>
+        <button type='submit' class='btn btn-primary' disabled={saving || selectedEditor === preferredEditor}>
+          {saving ? 'Saving...' : 'Save preference'}
+        </button>
+      </div>
+    </form>
+  </section>
+  <InstancesView {profileUuid} />
+  {#if appVersion}
+    <footer class='settings-version description'>eLabFTW lite · Version {appVersion}</footer>
+  {/if}
 </div>
