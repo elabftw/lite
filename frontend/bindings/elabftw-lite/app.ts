@@ -82,6 +82,13 @@ export function GetPreferredEditor(profileUUID: string): $CancellablePromise<str
     return $Call.ByID(2287176557, profileUUID);
 }
 
+/**
+ * GetPreferredTheme reads the appearance preference of the unlocked profile.
+ */
+export function GetPreferredTheme(profileUUID: string): $CancellablePromise<string> {
+    return $Call.ByID(1983181889, profileUUID);
+}
+
 export function GetProfileIndex(): $CancellablePromise<$models.ProfileIndex | null> {
     return $Call.ByID(313063036);
 }
@@ -176,6 +183,13 @@ export function SelectFile(): $CancellablePromise<string[] | null> {
  */
 export function SetPreferredEditor(profileUUID: string, editor: string): $CancellablePromise<void> {
     return $Call.ByID(833664217, profileUUID, editor);
+}
+
+/**
+ * SetPreferredTheme saves the appearance preference of the unlocked profile.
+ */
+export function SetPreferredTheme(profileUUID: string, theme: string): $CancellablePromise<void> {
+    return $Call.ByID(3177171013, profileUUID, theme);
 }
 
 /**

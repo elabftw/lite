@@ -26,11 +26,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     UnlinkEntryFromElabftw,
   } from '../../bindings/elabftw-lite/app';
   import type * as main from '../../bindings/elabftw-lite/models';
+  import type { Theme } from '../utils/theme';
   import { autofocus, errorMessage, openExternalURL, preventDefaultSubmit, toRelativeTime } from '../utils/helpers';
   import ProfileSettings from './ProfileSelector/ProfileSettings.svelte';
   import InstancesPushModal from './Instances/InstancesPushModal.svelte';
   import EntryRemoteModal from './Instances/EntryRemoteModal.svelte';
   import EntryImportModal from './Instances/EntryImportModal.svelte';
+  import InstancesView from './Instances/InstancesView.svelte';
   import Modal from './Modal.svelte';
   import MarkdownEditor from "./MarkdownEditor.svelte";
   import TinyMceEditor from "./TinyMceEditor.svelte";
@@ -43,13 +45,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   type Props = {
     profileUuid: string;
     profileName: string;
+    preferredTheme: Theme;
+    onThemeChanged: (profileUuid: string, theme: Theme) => void;
     onLogout?: () => void;
   };
 
   type View = 'index' | 'editor' | 'profile';
   type PreferredEditor = 'tinymce' | 'markdown';
 
-  let {profileUuid, profileName, onLogout}: Props = $props();
+  let {profileUuid, profileName, preferredTheme, onThemeChanged, onLogout}: Props = $props();
 
   let preferredEditor = $state<PreferredEditor>('tinymce');
   let preferencesReady = $state(false);
@@ -93,6 +97,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   let loading = $state(false);
   let currentEntryId = $state<number | null>(null); // null means a new entry, otherwise update the selected one
   let importModalOpen = $state(false);
+  let instanceSetupOpen = $state(false);
+  let resumeImportAfterSetup = false;
   let pushModalOpen = $state(false);
   let pushMode = $state<'single' | 'all'>('single'); // from View of an entry, push a single entry. From list of entries, push all.
   let pushEntryId = $state<number | null>(null); // # currentEntryId. This is for the modal to push to eLab.
@@ -309,6 +315,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
   function closeProfileSettings(): void {
     showAlert(null);
     view = profileSettingsReturnView;
+  }
+
+  function openInstanceSetup(fromImport = false): void {
+    showAlert(null);
+    resumeImportAfterSetup = fromImport;
+    importModalOpen = false;
+    instanceSetupOpen = true;
+  }
+
+  function closeInstanceSetup(): void {
+    instanceSetupOpen = false;
+    if (resumeImportAfterSetup) importModalOpen = true;
+    resumeImportAfterSetup = false;
   }
 
   // Uploads need a saved entry ID before they can be attached
@@ -853,6 +872,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <div class='workspace-empty'>
           <h3>No entries yet</h3>
           <p class='description'>Create or import an entry to get started.</p>
+          <button class='btn btn-secondary mt-2' type='button' onclick={() => openInstanceSetup()}>
+            Configure eLabFTW instance
+          </button>
         </div>
       {:else if !visibleEntries.length}
         <div class='workspace-empty'>
@@ -907,6 +929,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <ProfileSettings
       {profileUuid}
       {preferredEditor}
+      {preferredTheme}
+      onThemeChanged={(theme) => onThemeChanged(profileUuid, theme)}
       onBack={closeProfileSettings}
       onSaved={(editor) => { preferredEditor = editor; }}
     />
@@ -1009,8 +1033,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <EntryImportModal
       {profileUuid}
       onClose={() => { importModalOpen = false; }}
+      onConfigure={() => openInstanceSetup(true)}
       onImport={confirmImport}
     />
+  {/if}
+  {#if instanceSetupOpen}
+    <Modal title='Configure eLabFTW instance' onClose={closeInstanceSetup}>
+      <InstancesView {profileUuid} startWithAddForm />
+      {#snippet actions()}
+        <button class='btn btn-secondary' type='button' onclick={closeInstanceSetup}>Done</button>
+      {/snippet}
+    </Modal>
   {/if}
   {#if pushModalOpen}
     <InstancesPushModal

@@ -17,9 +17,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
   type Props = {
     profileUuid: string;
     onClose: () => void;
+    onConfigure: () => void;
     onImport: (instanceId: number, entityType: EntityType, remoteId: number) => Promise<void>;
   };
-  let {profileUuid, onClose, onImport}: Props = $props();
+  let {profileUuid, onClose, onConfigure, onImport}: Props = $props();
 
   let instances = $state<main.ElabftwInstance[]>([]);
   let instanceId = $state(0);
@@ -87,7 +88,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   <div class='grid gap-1'>
     <p>Select one remote entry to save locally, including its metadata, links and uploads for offline use.</p>
     {#if instances.length === 0 && !loading}
-      <p class='description'>No eLabFTW instances configured. Add one in Manage your eLabFTW Instances first.</p>
+      <p class='description'>Connect an eLabFTW instance before importing entries.</p>
+      <button class='btn btn-secondary' type='button' onclick={onConfigure}>Configure eLabFTW instance</button>
     {:else}
       <div>
         <label for='import-instance'>eLabFTW instance</label>

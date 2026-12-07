@@ -23,7 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   import ProfileSelectorCreateForm from './ProfileSelectorCreateForm.svelte';
 
   type Props = {
-    onUnlocked?: (profileUuid: string, profileName: string) => void;
+    onUnlocked?: (profileUuid: string, profileName: string) => void | Promise<void>;
   };
 
   const lastProfileKey = 'elabftw-lite.last-profile';
@@ -160,7 +160,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     try {
       await UnlockProfile(profile.uuid, passphrase);
       rememberProfile(profile.uuid);
-      onUnlocked?.(profile.uuid, profile.display_name);
+      await onUnlocked?.(profile.uuid, profile.display_name);
     } catch (e: unknown) {
       showAlert({type: 'error', message: String(e)});
     } finally {

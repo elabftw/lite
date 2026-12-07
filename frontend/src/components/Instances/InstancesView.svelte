@@ -29,9 +29,11 @@ log new instances, edit existing and delete. You can test the API as well
   import { showAlert } from "../stores/alert.svelte";
   type Props = {
     profileUuid: string;
+    startWithAddForm?: boolean;
   };
 
-  let {profileUuid}: Props = $props();
+  let {profileUuid, startWithAddForm = false}: Props = $props();
+  let firstLoad = true;
 
   let loading = $state(false);
   let instances = $state<main.ElabftwInstance[]>([]);
@@ -72,6 +74,10 @@ log new instances, edit existing and delete. You can test the API as well
     loading = true;
     try {
       instances = await ListElabftwInstances(profileUuid);
+      if (firstLoad) {
+        firstLoad = false;
+        if (startWithAddForm && instances.length === 0 && !formOpen) addInstance();
+      }
     } catch (e: unknown) {
       showAlert({type: 'error', message: errorMessage(e)});
     } finally {
@@ -248,7 +254,7 @@ log new instances, edit existing and delete. You can test the API as well
             </span>
           </div>
           <div class='settings-row-actions'>
-            <button type='button' class='btn btn-quiet' aria-label={`Test connection to ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => testInstance(instance.id)}>Test connection</button>
+            <button type='button' class='btn btn-secondary' aria-label={`Test connection to ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => testInstance(instance.id)}>Test connection</button>
             <button bind:this={editButtons[instance.id]} type='button' class='btn btn-secondary' aria-label={`Edit ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => editInstance(instance)}>Edit</button>
           </div>
         </li>
