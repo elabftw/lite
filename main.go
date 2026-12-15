@@ -80,7 +80,7 @@ func main() {
 		Title:              "elabftw-lite",
 		Width:              1200,
 		Height:             900,
-		BackgroundColour:   application.NewRGB(27, 38, 54),
+		BackgroundColour:   application.NewRGB(242, 242, 242),
 		URL:                "/",
 		UseApplicationMenu: true,
 	})

@@ -10,7 +10,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 <script lang='ts'>
   import { onMount } from 'svelte';
-  import { GetAppVersion, SetPreferredEditor } from '../../../bindings/elabftw-lite/app';
+  import { GetAppVersion, SetPreferredEditor, SetPreferredTheme } from '../../../bindings/elabftw-lite/app';
+  import type { Theme } from '../../utils/theme';
   import { errorMessage, preventDefaultSubmit } from '../../utils/helpers';
   import { showAlert } from '../stores/alert.svelte';
   import InstancesView from '../Instances/InstancesView.svelte';
@@ -19,11 +20,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
   type Props = {
     profileUuid: string;
     preferredEditor: PreferredEditor;
+    preferredTheme: Theme;
+    onThemeChanged: (theme: Theme) => void;
     onBack: () => void;
     onSaved: (editor: PreferredEditor) => void;
   };
 
-  let {profileUuid, preferredEditor, onBack, onSaved}: Props = $props();
+  let {profileUuid, preferredEditor, preferredTheme, onThemeChanged, onBack, onSaved}: Props = $props();
+  const themes: {value: Theme; label: string}[] = [
+    {value: 'light', label: 'Light'},
+    {value: 'dark', label: 'Dark'},
+    {value: 'midnight', label: 'Midnight'},
+  ];
+  let savingTheme = $state(false);
+  let selectedTheme = $derived(preferredTheme);
   let selectedEditor = $derived(preferredEditor);
   let saving = $state(false);
   let appVersion = $state('');
@@ -31,6 +41,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
   onMount(() => {
     void GetAppVersion().then((version) => { appVersion = version; }).catch(() => { appVersion = 'unavailable'; });
   });
+
+  async function changeTheme(theme: Theme): Promise<void> {
+    if (savingTheme || theme === preferredTheme) return;
+    savingTheme = true;
+    try {
+      await SetPreferredTheme(profileUuid, theme);
+      onThemeChanged(theme);
+    } catch (e: unknown) {
+      selectedTheme = preferredTheme;
+      showAlert({type: 'error', message: errorMessage(e)});
+    } finally {
+      savingTheme = false;
+    }
+  }
 
   async function savePreference(): Promise<void> {
     saving = true;
@@ -47,9 +71,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
 </script>
 
 <div class='profile-settings'>
-  <button type='button' class='btn btn-quiet settings-return' onclick={onBack}>
+  <button type='button' class='btn btn-quiet settings-return' onclick={onBack} disabled={savingTheme}>
     <span aria-hidden='true'>←</span> Back to workspace
   </button>
+  <section class='settings-section' aria-labelledby='appearance-heading'>
+    <div class='settings-section-heading'>
+      <h2 id='appearance-heading'>Appearance</h2>
+    </div>
+    <fieldset class='theme-picker' disabled={savingTheme} aria-describedby='theme-help'>
+      <legend>Color theme</legend>
+      <p id='theme-help' class='description'>Choose a theme for this profile. Light is the default.</p>
+      <div class='theme-options'>
+        {#each themes as theme (theme.value)}
+          <label class='theme-option'>
+            <span class='theme-preview' data-preview={theme.value} aria-hidden='true'>
+              <span></span>
+              <span></span>
+            </span>
+            <span class='theme-option-label'>
+              <input type='radio' name='preferredTheme' value={theme.value}
+                bind:group={selectedTheme}
+                onchange={() => { void changeTheme(theme.value); }} />
+              {theme.label}
+            </span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+  </section>
   <section class='settings-section' aria-labelledby='editor-preferences-heading'>
     <div class='settings-section-heading'>
       <h2 id='editor-preferences-heading'>Editor preferences</h2>

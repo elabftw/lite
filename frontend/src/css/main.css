@@ -9,75 +9,14 @@
 @import url('entries-workspace.css');
 @import url('editor-workspace.css');
 @import url('mobile-keyboard.css');
-
-:root {
-  /* base */
-  --page-bg: #1b2636;
-  --text: #fff;
-
-  /* dark surfaces */
-  --dark-blue: #24364b;
-  --dark-blue-2: #1e2f45;
-  --dark-blue-3: rgb(0 0 0 / 16%);
-  --dark-blue-4: rgb(30 47 69 / 55%);
-  --surface-dark-soft: rgb(15 28 49 / 50%);
-
-  /* dark soft */
-  --dark-blue-shadow: 0 0 0 3px rgb(120 180 255 / 25%);
-  --border-soft: rgb(201 214 227 / 16%);
-  --blue-glow-soft: rgb(137 172 208 / 14%);
-
-  /* Light */
-  --soft-white: #f4f7fb;
-  --gray: rgb(244 247 251 / 42%);
-  --light-gray: rgb(191 191 191 / 82%);
-
-  /* Keep editor content light for readable imported HTML, regardless of the app theme. See #57. */
-  --editor-bg: var(--soft-white);
-  --editor-text: var(--dark-blue);
-  --editor-link: #236fa1;
-
-  /* Orange / gold */
-  --orange: #fab95b;
-  --orange-light: #ffd978;
-  --orange-lighter: #ffe19a;
-  --orange-dark: #241800;
-  --orange-shadow: rgb(250 185 91 / 18%);
-  --orange-glow-soft: rgb(250 185 91 / 8%);
-  --orange-hover: rgb(250 185 91 / 72%);
-  --orange-focus-shadow: rgb(250 185 91 / 14%);
-
-  /* Red */
-  --red-dark: #ffb8b6;
-  --red-light: #ffb8b6;
-  --red-lighter: #3a1f22;
-  --red-border: #8a4444;
-  --red-background: #3a1f22;
-
-  /* Info alert */
-  --info-bg: #1c3442;
-  --info-border: #3c6f86;
-  --info-text: #9ed9f4;
-
-  /* Success alert */
-  --success-bg: #203a26;
-  --success-border: #4f7a50;
-  --success-text: #8ff08f;
-
-  /* Warning alert */
-  --warning-bg: #3f301d;
-  --warning-border: #8a6730;
-  --warning-text: var(--orange-light);
-}
+@import url('themes.css');
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  background: radial-gradient(circle at top right, var(--blue-glow-soft), transparent 34rem),
-  radial-gradient(circle at top left, var(--orange-glow-soft), transparent 28rem),
-  var(--page-bg);
+  background: var(--page-bg);
   color: var(--text);
   min-height: 100%;
   overflow-y: auto;

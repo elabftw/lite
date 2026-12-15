@@ -1,0 +1,312 @@
+/* eLabFTW master: src/scss/_variables.scss. Light is the default.
+ * Keep the existing workspace layout; theme tokens describe roles, not hues.
+ */
+:root {
+  --page-bg: #f2f2f2;
+  --surface: #fff;
+  --surface-hover: #ebfbff;
+  --surface-subtle: #e6e6e6;
+  --surface-selected: #ebfbff;
+  --border: #dbdbdb;
+  --control-border: #6f6f6f;
+  --text: #343434;
+  --text-strong: #000;
+  --text-muted: #4d4c4c;
+  --primary: #0c58ab;
+  --primary-fg: #fffffe;
+  --primary-hover: #084785;
+  --link: #0c58ab;
+  --focus: #0c58ab;
+  --red-background: #ffc1b7;
+  --red-border: #82352b;
+  --red-light: #7b1100;
+  --info-bg: #c4f9ff;
+  --info-border: #0d5861;
+  --info-text: #0d5861;
+  --success-bg: #e7f4e5;
+  --success-border: #377a30;
+  --success-text: #286322;
+  --warning-bg: #eddec6;
+  --warning-border: #594303;
+  --warning-text: #594303;
+  --shadow: rgb(0 0 0 / 10%);
+
+  /* Imported HTML and Markdown remain light (issue #57). */
+  --editor-bg: #fff;
+  --editor-text: #343434;
+  --editor-link: #0c58ab;
+
+  /* Compatibility aliases for existing components. New styles use semantic tokens. */
+  --dark-blue: var(--surface);
+  --dark-blue-2: var(--surface-subtle);
+  --dark-blue-3: var(--shadow);
+  --dark-blue-4: var(--surface-hover);
+  --surface-dark-soft: var(--surface);
+  --dark-blue-shadow: 0 0 0 3px var(--focus);
+  --border-soft: var(--border);
+  --soft-white: var(--text-strong);
+  --gray: var(--text-muted);
+  --light-gray: var(--text-muted);
+  --orange: var(--link);
+  --orange-light: var(--link);
+  --orange-lighter: var(--primary-hover);
+  --orange-dark: var(--primary-fg);
+  --orange-shadow: transparent;
+  --orange-hover: var(--focus);
+  --orange-focus-shadow: color-mix(in srgb, var(--focus) 28%, transparent);
+  --red-dark: var(--red-light);
+  --red-lighter: var(--red-background);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'],
+:root[data-theme='midnight'] {
+  --page-bg: #1e1e1e;
+  --surface: #131313;
+  --surface-hover: #2a2a2a;
+  --surface-subtle: #2d2d2d;
+  --surface-selected: #003769;
+  --border: #30363d;
+  --control-border: #929292;
+  --text: #d3d3d3;
+  --text-strong: #f0f6fc;
+  --text-muted: #d8dae0;
+  --primary-hover: #1169c4;
+  --link: #7cddff;
+  --focus: #79c0ff;
+  --red-background: #7b1100;
+  --red-border: #e6614c;
+  --red-light: #ffc1b7;
+  --info-bg: #003769;
+  --info-border: #79c0ff;
+  --info-text: #79c0ff;
+  --success-bg: #203a26;
+  --success-border: #81c784;
+  --success-text: #81c784;
+  --warning-bg: #594303;
+  --warning-border: #e3b341;
+  --warning-text: #ecdeab;
+  --shadow: rgb(0 0 0 / 25%);
+
+  color-scheme: dark;
+}
+
+:root[data-theme='midnight'] {
+  --page-bg: #151b23;
+  --surface: #252932;
+  --surface-hover: #1b2533;
+  --surface-subtle: #111826;
+  --text: #d0d7de;
+  --text-muted: #c9d1d9;
+  --primary: #79c0ff;
+  --primary-fg: #131313;
+  --primary-hover: #a5d4ff;
+}
+
+/* The existing white authentication logo needs contrast on a light surface. */
+:root:not([data-theme='dark'], [data-theme='midnight']) .auth-brand img {
+  filter: brightness(0);
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: none;
+  color: var(--primary-fg);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-primary span {
+  color: var(--primary-fg);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--control-border);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+}
+
+.btn-danger:hover {
+  background: var(--red-background);
+  color: var(--red-light);
+  text-decoration: underline;
+}
+
+.profile-avatar,
+.auth-avatar,
+.mobile-profile-initials {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.workspace-row.selected,
+.workspace-list-heading.has-selection {
+  background: var(--surface-selected);
+}
+
+.workspace-tabs button.active {
+  border-bottom-color: var(--link);
+  color: var(--link);
+}
+
+/* Match eLabFTW: white unchecked checkbox in Light, visible border in all themes. */
+.checkbox-box {
+  background: var(--surface);
+  border-color: var(--control-border);
+  border-radius: 0.25rem;
+}
+
+.checkbox-row input:checked + .checkbox-box,
+.checkbox-row input:indeterminate + .checkbox-box {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.checkbox-row input:checked + .checkbox-box::after,
+.checkbox-row input:indeterminate + .checkbox-box::after {
+  color: var(--primary-fg);
+}
+
+.input,
+textarea,
+.workspace-search {
+  border-color: var(--control-border);
+}
+
+.workspace-sort select.input {
+  color-scheme: inherit;
+}
+
+.offline-status {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+
+/* Use a fully opaque toolbar in EasyMDE fullscreen. */
+.editor-toolbar.fullscreen {
+  background: var(--surface) !important;
+}
+
+@media (width <= 720px) {
+  .mobile-app-nav {
+    background: var(--surface);
+  }
+
+  .mobile-app-nav > button.mobile-primary-action,
+  .mobile-app-nav > button.mobile-primary-action span {
+    color: var(--link);
+  }
+
+  .mobile-app-nav > button.active span,
+  .mobile-app-nav .mobile-profile-menu.active > summary span {
+    color: var(--link);
+  }
+}
+
+.theme-picker {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.theme-options {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0.75rem;
+}
+
+.theme-option {
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.75rem;
+}
+
+.theme-picker:disabled .theme-option {
+  cursor: wait;
+}
+
+.theme-option:has(input:checked) {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.theme-option:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.theme-option-label {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.theme-option input {
+  accent-color: var(--primary);
+  margin: 0;
+}
+
+.theme-preview {
+  background: var(--preview-bg);
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.45rem;
+}
+
+.theme-preview[data-preview='light'] {
+  --preview-bg: #f2f2f2;
+  --preview-surface: #fff;
+  --preview-primary: #0c58ab;
+}
+
+.theme-preview[data-preview='dark'] {
+  --preview-bg: #1e1e1e;
+  --preview-surface: #131313;
+  --preview-primary: #0c58ab;
+}
+
+.theme-preview[data-preview='midnight'] {
+  --preview-bg: #151b23;
+  --preview-surface: #252932;
+  --preview-primary: #79c0ff;
+}
+
+.theme-preview::before {
+  background: var(--preview-primary);
+  border-radius: 2px;
+  content: '';
+  height: 0.45rem;
+  width: 45%;
+}
+
+.theme-preview span {
+  background: var(--preview-surface);
+  border-radius: 2px;
+  height: 0.85rem;
+}
+
+@media (width <= 360px) {
+  .theme-options {
+    grid-template-columns: 1fr;
+  }
+}
