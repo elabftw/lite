@@ -46,6 +46,7 @@ tasks:
             ref: .BUILD_FLAGS
           PRODUCTION:
             ref: .PRODUCTION
+          DEV: '{{if eq .PRODUCTION "true"}}false{{else}}true{{end}}'
           GOOS: android
           GOARCH: arm64
           CGO_ENABLED: "0"

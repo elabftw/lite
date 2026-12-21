@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   } from '../../../bindings/elabftw-lite/app';
   import type * as main from '../../../bindings/elabftw-lite/models';
   import { showAlert } from '../stores/alert.svelte';
+  import { openPrivacyPolicy } from '../../utils/helpers';
   import logo from '../../assets/images/elabftw-logo-white-800px.png';
   import ProfileSelectorList from './ProfileSelectorList.svelte';
   import ProfileSelectorCreateForm from './ProfileSelectorCreateForm.svelte';
@@ -207,4 +208,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
       {deleteSelectedProfile}
     />
   {/if}
+  <button type='button' class='auth-link' onclick={openPrivacyPolicy}>Privacy Policy</button>
 </div>
