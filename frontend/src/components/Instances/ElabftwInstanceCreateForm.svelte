@@ -82,15 +82,19 @@ It is used in the Instances View page and in the Modal called from the
     />
   </div>
 
-  <label class='checkbox-row flex items-center gap-1'>
-    <input
-      type='checkbox'
-      bind:checked={verifyTls}
-      disabled={saving}
-    />
-    <span class='checkbox-box'></span>
-    <span>Verify TLS certificates</span>
-  </label>
+  {#if import.meta.env.MODE === 'development'}
+    <label class='checkbox-row flex items-center gap-1'>
+      <input
+        type='checkbox'
+        bind:checked={verifyTls}
+        disabled={saving}
+      />
+      <span class='checkbox-box'></span>
+      <span>Verify TLS certificates</span>
+    </label>
+  {:else}
+    <p class='description'>HTTPS with a valid certificate is required.</p>
+  {/if}
 
   <div class='flex justify-end'>
     <button
