@@ -11,7 +11,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <script>
   import { onMount } from 'svelte';
   import { GetPreferredTheme } from '../bindings/elabftw-lite/app';
-  import { applyTheme, normalizeTheme } from './utils/theme';
   import { installMobileKeyboard } from './utils/mobileKeyboard';
   import ProfileSelector from './components/ProfileSelector/ProfileSelector.svelte';
   import MainApp from './components/MainApp.svelte';
@@ -23,6 +22,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   let preferredTheme = $state('light');
 
   onMount(installMobileKeyboard);
+
+  function setTheme(theme) {
+    preferredTheme = theme;
+    document.documentElement.dataset.theme = theme;
+  }
 </script>
 
 <main>
@@ -33,12 +37,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
         activeProfile = uuid;
         activeProfileName = name;
         try {
-          preferredTheme = normalizeTheme(await GetPreferredTheme(uuid));
+          setTheme(await GetPreferredTheme(uuid));
         } catch (error) {
           console.error('Could not load preferred theme:', error);
-          preferredTheme = 'light';
+          setTheme('light');
         }
-        applyTheme(preferredTheme);
         appState = 'unlocked';
       }}
     />
@@ -48,14 +51,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
       profileName={activeProfileName}
       {preferredTheme}
       onThemeChanged={(uuid, theme) => {
-        if (uuid !== activeProfile || appState !== 'unlocked') return;
-        preferredTheme = theme;
-        applyTheme(theme);
+        // Ignore a save that finishes after logout.
+        if (uuid === activeProfile && appState === 'unlocked') setTheme(theme);
       }}
       onLogout={() => {
         activeProfile = null;
-        preferredTheme = 'light';
-        applyTheme('light');
+        setTheme('light');
         appState = 'select-profile';
       }}
     />

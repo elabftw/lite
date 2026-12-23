@@ -18,9 +18,9 @@
 
 /* Red error alert */
 .alert-error {
-  background: var(--red-lighter);
+  background: var(--red-background);
   border-color: var(--red-border);
-  color: var(--red-dark);
+  color: var(--red-light);
 }
 
 /* Green success alert */

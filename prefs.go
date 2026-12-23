@@ -15,57 +15,59 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 )
 
-const preferredEditorKey = "preferred_editor"
+const (
+	preferredEditorKey = "preferred_editor"
+	preferredThemeKey  = "preferred_theme"
+)
 
-// read the preferred editor from the unlocked profile's own SQLite database
-func (a *App) GetPreferredEditor(profileUUID string) (string, error) {
+// The first value is the default until the profile saves a preference.
+var (
+	editors = []string{"tinymce", "markdown"}
+	themes  = []string{"light", "dark", "midnight"}
+)
+
+// openPreferences opens the unlocked profile's own SQLite database.
+func (a *App) openPreferences(profileUUID string) (*sql.DB, error) {
 	profileUUID, err := a.requireUnlockedProfile(profileUUID)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	pdir, err := profileDir(profileUUID)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	db, err := OpenProfileDB(pdir)
 	if err != nil {
-		return "", fmt.Errorf("Open profile db: %w", err)
+		return nil, fmt.Errorf("Open profile db: %w", err)
+	}
+	return db, nil
+}
+
+func (a *App) readPreference(profileUUID, key, fallback string) (string, error) {
+	db, err := a.openPreferences(profileUUID)
+	if err != nil {
+		return "", err
 	}
 	defer db.Close()
 
-	var editor string
-	err = db.QueryRow(`SELECT value FROM preferences WHERE key = ?`, preferredEditorKey).Scan(&editor)
-	// A new profile defaults to TinyMCE until its preference is saved
+	var value string
+	err = db.QueryRow(`SELECT value FROM preferences WHERE key = ?`, key).Scan(&value)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "tinymce", nil
+		return fallback, nil
 	}
 	if err != nil {
-		return "", fmt.Errorf("Read preferred editor: %w", err)
+		return "", fmt.Errorf("Read preference %s: %w", key, err)
 	}
-	if editor != "tinymce" && editor != "markdown" {
-		return "", fmt.Errorf("Invalid preferred editor preference")
-	}
-	return editor, nil
+	return value, nil
 }
 
-// save the preferred editor setting only for the unlocked profile
-func (a *App) SetPreferredEditor(profileUUID string, editor string) error {
-	profileUUID, err := a.requireUnlockedProfile(profileUUID)
+func (a *App) savePreference(profileUUID, key, value string) error {
+	db, err := a.openPreferences(profileUUID)
 	if err != nil {
 		return err
-	}
-	if editor != "tinymce" && editor != "markdown" {
-		return fmt.Errorf("Invalid preferred editor")
-	}
-	pdir, err := profileDir(profileUUID)
-	if err != nil {
-		return err
-	}
-	db, err := OpenProfileDB(pdir)
-	if err != nil {
-		return fmt.Errorf("Open profile db: %w", err)
 	}
 	defer db.Close()
 
@@ -73,9 +75,50 @@ func (a *App) SetPreferredEditor(profileUUID string, editor string) error {
 	_, err = db.Exec(`
 INSERT INTO preferences (key, value) VALUES (?, ?)
 ON CONFLICT(key) DO UPDATE SET value = excluded.value
-`, preferredEditorKey, editor)
+`, key, value)
 	if err != nil {
-		return fmt.Errorf("Save preferred editor: %w", err)
+		return fmt.Errorf("Save preference %s: %w", key, err)
 	}
 	return nil
+}
+
+// read the preferred editor from the unlocked profile's own SQLite database
+func (a *App) GetPreferredEditor(profileUUID string) (string, error) {
+	editor, err := a.readPreference(profileUUID, preferredEditorKey, editors[0])
+	if err != nil {
+		return "", err
+	}
+	if !slices.Contains(editors, editor) {
+		return "", fmt.Errorf("Invalid preferred editor preference")
+	}
+	return editor, nil
+}
+
+// save the preferred editor setting only for the unlocked profile
+func (a *App) SetPreferredEditor(profileUUID string, editor string) error {
+	if !slices.Contains(editors, editor) {
+		return fmt.Errorf("Invalid preferred editor")
+	}
+	return a.savePreference(profileUUID, preferredEditorKey, editor)
+}
+
+// GetPreferredTheme reads the appearance preference of the unlocked profile.
+func (a *App) GetPreferredTheme(profileUUID string) (string, error) {
+	theme, err := a.readPreference(profileUUID, preferredThemeKey, themes[0])
+	if err != nil {
+		return "", err
+	}
+	// An unknown theme must not prevent the profile from opening.
+	if !slices.Contains(themes, theme) {
+		return themes[0], nil
+	}
+	return theme, nil
+}
+
+// SetPreferredTheme saves the appearance preference of the unlocked profile.
+func (a *App) SetPreferredTheme(profileUUID string, theme string) error {
+	if !slices.Contains(themes, theme) {
+		return fmt.Errorf("Invalid preferred theme")
+	}
+	return a.savePreference(profileUUID, preferredThemeKey, theme)
 }

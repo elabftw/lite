@@ -1,7 +1,9 @@
 /* eLabFTW master: src/scss/_variables.scss. Light is the default.
  * Keep the existing workspace layout; theme tokens describe roles, not hues.
+ * The [data-theme] selectors also apply to the previews in the theme picker.
  */
-:root {
+:root,
+[data-theme='light'] {
   --page-bg: #f2f2f2;
   --surface: #fff;
   --surface-hover: #ebfbff;
@@ -35,33 +37,17 @@
   --editor-bg: #fff;
   --editor-text: #343434;
   --editor-link: #0c58ab;
+  --focus-ring: 0 0 0 3px var(--focus);
+  --focus-shadow: color-mix(in srgb, var(--focus) 28%, transparent);
 
-  /* Compatibility aliases for existing components. New styles use semantic tokens. */
-  --dark-blue: var(--surface);
-  --dark-blue-2: var(--surface-subtle);
-  --dark-blue-3: var(--shadow);
-  --dark-blue-4: var(--surface-hover);
-  --surface-dark-soft: var(--surface);
-  --dark-blue-shadow: 0 0 0 3px var(--focus);
-  --border-soft: var(--border);
-  --soft-white: var(--text-strong);
-  --gray: var(--text-muted);
-  --light-gray: var(--text-muted);
-  --orange: var(--link);
-  --orange-light: var(--link);
-  --orange-lighter: var(--primary-hover);
-  --orange-dark: var(--primary-fg);
-  --orange-shadow: transparent;
-  --orange-hover: var(--focus);
-  --orange-focus-shadow: color-mix(in srgb, var(--focus) 28%, transparent);
-  --red-dark: var(--red-light);
-  --red-lighter: var(--red-background);
+  /* The white authentication logo needs contrast on a light surface. */
+  --logo-filter: brightness(0);
 
   color-scheme: light;
 }
 
-:root[data-theme='dark'],
-:root[data-theme='midnight'] {
+[data-theme='dark'],
+[data-theme='midnight'] {
   --page-bg: #1e1e1e;
   --surface: #131313;
   --surface-hover: #2a2a2a;
@@ -72,6 +58,8 @@
   --text: #d3d3d3;
   --text-strong: #f0f6fc;
   --text-muted: #d8dae0;
+  --primary: #0c58ab;
+  --primary-fg: #fffffe;
   --primary-hover: #1169c4;
   --link: #7cddff;
   --focus: #79c0ff;
@@ -88,11 +76,12 @@
   --warning-border: #e3b341;
   --warning-text: #ecdeab;
   --shadow: rgb(0 0 0 / 25%);
+  --logo-filter: none;
 
   color-scheme: dark;
 }
 
-:root[data-theme='midnight'] {
+[data-theme='midnight'] {
   --page-bg: #151b23;
   --surface: #252932;
   --surface-hover: #1b2533;
@@ -102,122 +91,6 @@
   --primary: #79c0ff;
   --primary-fg: #131313;
   --primary-hover: #a5d4ff;
-}
-
-/* The existing white authentication logo needs contrast on a light surface. */
-:root:not([data-theme='dark'], [data-theme='midnight']) .auth-brand img {
-  filter: brightness(0);
-}
-
-.btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  box-shadow: none;
-  color: var(--primary-fg);
-}
-
-.btn-primary:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
-}
-
-.btn-primary span {
-  color: var(--primary-fg);
-}
-
-.btn-secondary {
-  background: var(--surface);
-  border-color: var(--control-border);
-  color: var(--text);
-}
-
-.btn-secondary:hover {
-  background: var(--surface-hover);
-}
-
-.btn-danger:hover {
-  background: var(--red-background);
-  color: var(--red-light);
-  text-decoration: underline;
-}
-
-.profile-avatar,
-.auth-avatar,
-.mobile-profile-initials {
-  background: var(--primary);
-  color: var(--primary-fg);
-}
-
-.workspace-row.selected,
-.workspace-list-heading.has-selection {
-  background: var(--surface-selected);
-}
-
-.workspace-tabs button.active {
-  border-bottom-color: var(--link);
-  color: var(--link);
-}
-
-/* Match eLabFTW: white unchecked checkbox in Light, visible border in all themes. */
-.checkbox-box {
-  background: var(--surface);
-  border-color: var(--control-border);
-  border-radius: 0.25rem;
-}
-
-.checkbox-row input:checked + .checkbox-box,
-.checkbox-row input:indeterminate + .checkbox-box {
-  background: var(--primary);
-  border-color: var(--primary);
-}
-
-.checkbox-row input:checked + .checkbox-box::after,
-.checkbox-row input:indeterminate + .checkbox-box::after {
-  color: var(--primary-fg);
-}
-
-.input,
-textarea,
-.workspace-search {
-  border-color: var(--control-border);
-}
-
-.workspace-sort select.input {
-  color-scheme: inherit;
-}
-
-.offline-status {
-  background: var(--warning-bg);
-  border-color: var(--warning-border);
-  color: var(--warning-text);
-}
-
-/* Use a fully opaque toolbar in EasyMDE fullscreen. */
-.editor-toolbar.fullscreen {
-  background: var(--surface) !important;
-}
-
-@media (width <= 720px) {
-  .mobile-app-nav {
-    background: var(--surface);
-  }
-
-  .mobile-app-nav > button.mobile-primary-action,
-  .mobile-app-nav > button.mobile-primary-action span {
-    color: var(--link);
-  }
-
-  .mobile-app-nav > button.active span,
-  .mobile-app-nav .mobile-profile-menu.active > summary span {
-    color: var(--link);
-  }
-}
-
-.theme-picker {
-  border: 0;
-  margin: 0;
-  min-width: 0;
-  padding: 0;
 }
 
 .theme-options {
@@ -238,8 +111,9 @@ textarea,
   padding: 0.75rem;
 }
 
-.theme-picker:disabled .theme-option {
-  cursor: wait;
+.theme-option:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .theme-option:has(input:checked) {
@@ -247,9 +121,8 @@ textarea,
   box-shadow: 0 0 0 1px var(--focus);
 }
 
-.theme-option:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+.theme-picker:disabled .theme-option {
+  cursor: wait;
 }
 
 .theme-option-label {
@@ -265,7 +138,7 @@ textarea,
 }
 
 .theme-preview {
-  background: var(--preview-bg);
+  background: var(--page-bg);
   border: 1px solid var(--control-border);
   border-radius: 4px;
   display: grid;
@@ -273,26 +146,8 @@ textarea,
   padding: 0.45rem;
 }
 
-.theme-preview[data-preview='light'] {
-  --preview-bg: #f2f2f2;
-  --preview-surface: #fff;
-  --preview-primary: #0c58ab;
-}
-
-.theme-preview[data-preview='dark'] {
-  --preview-bg: #1e1e1e;
-  --preview-surface: #131313;
-  --preview-primary: #0c58ab;
-}
-
-.theme-preview[data-preview='midnight'] {
-  --preview-bg: #151b23;
-  --preview-surface: #252932;
-  --preview-primary: #79c0ff;
-}
-
 .theme-preview::before {
-  background: var(--preview-primary);
+  background: var(--primary);
   border-radius: 2px;
   content: '';
   height: 0.45rem;
@@ -300,7 +155,7 @@ textarea,
 }
 
 .theme-preview span {
-  background: var(--preview-surface);
+  background: var(--surface);
   border-radius: 2px;
   height: 0.85rem;
 }

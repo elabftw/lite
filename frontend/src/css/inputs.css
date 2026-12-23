@@ -1,11 +1,10 @@
 .input,
-textarea,
-select.input {
-  background: var(--surface-dark-soft);
-  border: 1px solid var(--border-soft);
+textarea {
+  background: var(--surface);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   box-sizing: border-box;
-  color: var(--soft-white);
+  color: var(--text-strong);
   font: inherit;
   margin-top: 0.5em;
   padding: 0.8rem 0.95rem;
@@ -14,7 +13,7 @@ select.input {
 
 .input::placeholder,
 textarea::placeholder {
-  color: var(--gray);
+  color: var(--text-muted);
 }
 
 textarea {
@@ -25,13 +24,13 @@ textarea {
 
 .input:focus,
 textarea:focus {
-  border-color: var(--orange-hover);
-  box-shadow: 0 0 0 3px var(--orange-focus-shadow);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-shadow);
   outline: none;
 }
 
 label {
-  color: var(--soft-white);
+  color: var(--text-strong);
   display: inline-block;
   font-size: 0.95rem;
   font-weight: 800;
@@ -49,9 +48,9 @@ label {
 }
 
 .checkbox-box {
-  background: var(--surface-dark-soft);
-  border: 1px solid var(--info-text);
-  border-radius: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: 0.25rem;
   display: inline-grid;
   height: 1.1rem;
   place-items: center;
@@ -59,18 +58,18 @@ label {
 }
 
 .checkbox-row:hover .checkbox-box {
-  border-color: var(--orange);
+  border-color: var(--link);
 }
 
 .checkbox-row input:checked + .checkbox-box,
 .checkbox-row input:indeterminate + .checkbox-box {
-  background: var(--orange);
-  border-color: var(--orange-hover);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .checkbox-row input:checked + .checkbox-box::after,
 .checkbox-row input:indeterminate + .checkbox-box::after {
-  color: var(--dark-blue);
+  color: var(--primary-fg);
   content: '✓';
 }
 
@@ -79,7 +78,7 @@ label {
 }
 
 .checkbox-row input:focus-visible + .checkbox-box {
-  outline: 2px solid var(--orange-light);
+  outline: 2px solid var(--link);
   outline-offset: 3px;
 }
 
@@ -87,19 +86,20 @@ select.input {
   appearance: none;
 
   /* this draws the arrow because appearance:none makes it disappear */
-  background: linear-gradient(45deg, transparent 50%, var(--soft-white) 50%), linear-gradient(135deg, var(--soft-white) 50%, transparent 50%), var(--surface-dark-soft);
+  background: linear-gradient(45deg, transparent 50%, var(--text-strong) 50%), linear-gradient(135deg, var(--text-strong) 50%, transparent 50%), var(--surface);
   background-position: calc(100% - 1.25rem) 50%, calc(100% - 0.9rem) 50%, 0 0;
   background-repeat: no-repeat;
   background-size: 0.35rem 0.35rem, 0.35rem 0.35rem, 100% 100%;
+  border-color: var(--border);
   cursor: pointer;
   padding-right: 2.8rem;
 }
 
 select.input:hover {
-  border-color: var(--orange-hover);
+  border-color: var(--focus);
 }
 
 select.input option {
-  background: var(--dark-blue-2);
-  color: var(--soft-white);
+  background: var(--surface-subtle);
+  color: var(--text-strong);
 }

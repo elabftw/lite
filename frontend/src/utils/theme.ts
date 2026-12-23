@@ -1,9 +1,7 @@
-export type Theme = 'light' | 'dark' | 'midnight';
+export const themes = [
+  {value: 'light', label: 'Light'},
+  {value: 'dark', label: 'Dark'},
+  {value: 'midnight', label: 'Midnight'},
+] as const;
 
-export function normalizeTheme(value: string): Theme {
-  return value === 'dark' || value === 'midnight' ? value : 'light';
-}
-
-export function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
-}
+export type Theme = typeof themes[number]['value'];

@@ -30,42 +30,16 @@
 
   onMount(() => {
     let destroyed = false;
-    const root = document.documentElement;
-    const isDark = () => ['dark', 'midnight'].includes(root.dataset.theme ?? '');
-
-    // TinyMCE is an iframe: copy theme tokens without changing the saved entry HTML.
-    function contentTheme() {
-      const theme = getComputedStyle(root);
-      return {
-        background: theme.getPropertyValue('--surface').trim(),
-        text: theme.getPropertyValue('--text').trim(),
-        link: theme.getPropertyValue('--link').trim(),
-        scheme: isDark() ? 'dark' : 'light',
-      };
-    }
-
-    function applyContentTheme(instance: Editor): void {
-      const doc = instance.getDoc();
-      if (!doc?.documentElement) return;
-      const theme = contentTheme();
-      const style = doc.documentElement.style;
-      style.setProperty('--lite-editor-bg', theme.background);
-      style.setProperty('--lite-editor-text', theme.text);
-      style.setProperty('--lite-editor-link', theme.link);
-      style.setProperty('--lite-editor-scheme', theme.scheme);
-    }
+    // The editor renders in an iframe, so copy the theme tokens into it.
+    // The theme can only change from Settings, where the editor is unmounted.
+    const theme = getComputedStyle(document.documentElement);
+    const token = (name: string) => theme.getPropertyValue(name).trim();
+    const scheme = theme.colorScheme;
 
     // Only one UI skin is loaded at a time, including for the TinyMCE dialogs.
     const skin = document.createElement('style');
-    const updateSkin = () => {
-      skin.textContent = isDark() ? darkSkin : lightSkin;
-      if (editor) applyContentTheme(editor);
-    };
-    updateSkin();
-    const themeObserver = new MutationObserver(updateSkin);
-    themeObserver.observe(root, {attributes: true, attributeFilter: ['data-theme']});
+    skin.textContent = scheme === 'dark' ? darkSkin : lightSkin;
     document.head.appendChild(skin);
-    const {background, text, link, scheme} = contentTheme();
 
     void tinymce.init({
       target: textarea,
@@ -81,24 +55,17 @@
       skin: false,
       content_css: false,
       content_style: `
-        html {
-          --lite-editor-bg: ${background};
-          --lite-editor-text: ${text};
-          --lite-editor-link: ${link};
-          --lite-editor-scheme: ${scheme};
-        }
         html, body {
-          background: var(--lite-editor-bg);
-          color: var(--lite-editor-text);
-          color-scheme: var(--lite-editor-scheme);
+          background: ${token('--surface')};
+          color: ${token('--text')};
+          color-scheme: ${scheme};
           font-family: Nunito, sans-serif;
         }
-        a { color: var(--lite-editor-link); }
+        a { color: ${token('--link')}; }
       `,
       setup: (instance) => {
         instance.on('init', () => {
           if (destroyed) return;
-          applyContentTheme(instance);
 
           syncingFromProps = true;
           instance.setContent(value);
@@ -136,7 +103,6 @@
       destroyed = true;
       editor?.remove();
       editor = null;
-      themeObserver.disconnect();
       skin.remove();
     };
   });
@@ -163,10 +129,7 @@
   </div>
 </div>
 
-<!-- TODO: Create a reusable spinner component. Extract spinner styles into a reusable global class -->
 <style>
   .tinymce-loading-container { position: relative; min-height: 360px; background: var(--surface); }
   .tinymce-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--text); }
-  .spinner { width: 1rem; height: 1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
 </style>

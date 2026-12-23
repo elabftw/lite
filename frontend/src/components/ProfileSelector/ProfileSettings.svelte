@@ -11,7 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <script lang='ts'>
   import { onMount } from 'svelte';
   import { GetAppVersion, SetPreferredEditor, SetPreferredTheme } from '../../../bindings/elabftw-lite/app';
-  import type { Theme } from '../../utils/theme';
+  import { themes, type Theme } from '../../utils/theme';
   import { errorMessage, openPrivacyPolicy, preventDefaultSubmit } from '../../utils/helpers';
   import { showAlert } from '../stores/alert.svelte';
   import InstancesView from '../Instances/InstancesView.svelte';
@@ -27,11 +27,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
   };
 
   let {profileUuid, preferredEditor, preferredTheme, onThemeChanged, onBack, onSaved}: Props = $props();
-  const themes: {value: Theme; label: string}[] = [
-    {value: 'light', label: 'Light'},
-    {value: 'dark', label: 'Dark'},
-    {value: 'midnight', label: 'Midnight'},
-  ];
   let savingTheme = $state(false);
   let selectedTheme = $derived(preferredTheme);
   let selectedEditor = $derived(preferredEditor);
@@ -84,7 +79,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       <div class='theme-options'>
         {#each themes as theme (theme.value)}
           <label class='theme-option'>
-            <span class='theme-preview' data-preview={theme.value} aria-hidden='true'>
+            <span class='theme-preview' data-theme={theme.value} aria-hidden='true'>
               <span></span>
               <span></span>
             </span>

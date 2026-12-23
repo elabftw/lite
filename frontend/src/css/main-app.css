@@ -1,8 +1,8 @@
 /* Shared workspace components. */
 .profile-avatar {
-  background: var(--orange);
+  background: var(--primary);
   border-radius: 10px;
-  color: var(--orange-dark);
+  color: var(--primary-fg);
   display: grid;
   font-size: 1.35rem;
   font-weight: 900;
@@ -19,16 +19,16 @@
 }
 
 .offline-status {
-  background: var(--dark-blue-2);
-  border: 1px solid var(--orange);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   border-radius: 10px;
-  color: var(--orange-light);
+  color: var(--warning-text);
   margin: 0 0 1rem;
   padding: 0.7rem 0.9rem;
 }
 
 .catstat-dot {
-  background-color: var(--light-gray);
+  background-color: var(--text-muted);
   border-radius: 50%;
   display: inline-block;
   flex: none;
@@ -56,7 +56,7 @@
 }
 
 .workspace-more summary {
-  color: var(--soft-white);
+  color: var(--text-strong);
   min-width: 44px;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .desktop-profile-chevron {
-  color: var(--light-gray);
+  color: var(--text-muted);
   transition: transform 0.15s ease;
 }
 
@@ -77,15 +77,15 @@
 }
 
 .desktop-profile-menu > summary:focus-visible {
-  box-shadow: var(--dark-blue-shadow);
+  box-shadow: var(--focus-ring);
   outline: none;
 }
 
 .desktop-profile-popover,
 .mobile-profile-popover,
 .mobile-global-actions-popover {
-  background: var(--dark-blue);
-  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
   box-shadow: 0 14px 30px rgb(0 0 0 / 40%);
   position: absolute;
   right: 0;
@@ -109,7 +109,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--soft-white);
+  color: var(--text-strong);
   display: flex;
   text-align: left;
   width: 100%;
@@ -129,7 +129,7 @@
 .mobile-profile-popover button:focus-visible,
 .mobile-global-actions-popover button:hover,
 .mobile-global-actions-popover button:focus-visible {
-  background: var(--dark-blue-2);
+  background: var(--surface-subtle);
 }
 
 .desktop-profile-popover button:disabled {

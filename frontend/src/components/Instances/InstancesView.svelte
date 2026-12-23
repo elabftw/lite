@@ -192,7 +192,7 @@ log new instances, edit existing and delete. You can test the API as well
   {#if formOpen}
     <form bind:this={instanceForm} tabindex='-1' aria-labelledby='instance-form-heading' onsubmit={handleInstanceSubmit} class='settings-instance-form grid gap-1'>
       <h3 id='instance-form-heading'>{editingInstanceId ? 'Edit instance' : 'Add instance'}</h3>
-      <fieldset class='settings-instance-fields grid gap-1' disabled={saving}>
+      <fieldset class='grid gap-1' disabled={saving}>
         <div>
           <label for='instanceSiteUrl'>Site URL</label>
           <input

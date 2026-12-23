@@ -44,6 +44,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   let searchInput: HTMLInputElement;
   const pageSize = 50;
   const selectedEntry = $derived(entries.find(entry => entry.id === remoteId));
+  const searchSuffix = $derived(search.trim() ? ` for “${search.trim()}”` : '');
 
   function scheduleSearch(delay = 300): void {
     clearTimeout(searchTimer);
@@ -64,7 +65,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 
   async function fetchPage(id: number, append: boolean): Promise<void> {
-    if (disposed || id !== requestId) return;
+    if (id !== requestId) return;
     if (!instanceId || importing) {
       loading = false;
       return;
@@ -73,7 +74,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     searchError = '';
     try {
       const page = await ListRemoteEntries(profileUuid, instanceId, entityType, search.trim(), offset);
-      if (disposed || id !== requestId) return;
+      if (id !== requestId) return;
       // Advance by the raw page length, even if the server returned a duplicate.
       offset += page.length;
       const seen = new SvelteSet(append ? entries.map(entry => entry.id) : []);
@@ -85,9 +86,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
       entries = append ? [...entries, ...unique] : unique;
       hasMore = page.length === pageSize;
     } catch (e: unknown) {
-      if (!disposed && id === requestId) searchError = errorMessage(e);
+      if (id === requestId) searchError = errorMessage(e);
     } finally {
-      if (!disposed && id === requestId) loading = false;
+      if (id === requestId) loading = false;
     }
   }
 
@@ -119,9 +120,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     try {
       await onImport(instanceId, entityType, remoteId);
     } catch (e: unknown) {
-      if (!disposed) importError = errorMessage(e);
+      importError = errorMessage(e);
     } finally {
-      if (!disposed) importing = false;
+      importing = false;
     }
   }
 
@@ -173,7 +174,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       </div>
       <form class='remote-search' role='search' onsubmit={handleSearch}>
         <label for='remote-search'>Search remote entries</label>
-        <div class='remote-search-field'>
+        <div class='workspace-search'>
           <svg aria-hidden='true' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.35-4.35'/></svg>
           <input id='remote-search' type='search' placeholder='Search by title or ID...'
                  bind:this={searchInput} bind:value={search} oninput={() => scheduleSearch()} disabled={importing} />
@@ -188,14 +189,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <legend>Select an entry</legend>
         <div class='remote-result-status' role='status' aria-live='polite' aria-atomic='true'>
           {#if loading}
-            <span class='remote-spinner' aria-hidden='true'></span>
+            <span class='spinner' aria-hidden='true'></span>
             {entries.length ? 'Loading more entries...' : 'Searching...'}
           {:else if searchError}
             Could not load entries.
           {:else if entries.length}
-            {entries.length}{hasMore ? '+' : ''} {entries.length === 1 ? 'result' : 'results'}{search.trim() ? ` for “${search.trim()}”` : ''}
+            {entries.length}{hasMore ? '+' : ''} {entries.length === 1 ? 'result' : 'results'}{searchSuffix}
           {:else}
-            No matching entries{search.trim() ? ` for “${search.trim()}”` : ''}.
+            No matching entries{searchSuffix}.
           {/if}
         </div>
         {#if entries.length}
@@ -242,51 +243,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     gap: 0.4rem;
   }
 
-  .remote-search-field {
-    align-items: center;
-    background: var(--surface);
-    border: 1px solid var(--control-border);
-    border-radius: 8px;
-    color: var(--text-muted);
-    display: flex;
-    gap: 0.6rem;
-    min-height: 44px;
-    padding: 0 0.65rem;
-  }
-
-  .remote-search-field:focus-within {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-
-  .remote-search-field input {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    color: var(--text);
-    flex: 1;
-    font: inherit;
-    min-height: 44px;
-    min-width: 0;
-    outline: none;
-    width: 100%;
-  }
-
-  .remote-search-field input::-webkit-search-cancel-button {
+  .remote-search input::-webkit-search-cancel-button {
     appearance: none;
   }
 
-  .remote-search-field .btn {
+  .remote-search .btn {
     min-height: 44px;
     min-width: 44px;
     padding: 0.4rem;
-  }
-
-  .remote-results {
-    border: 0;
-    margin: 0;
-    min-width: 0;
-    padding: 0;
   }
 
   .remote-results legend {
@@ -366,23 +330,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     font-size: 0.9rem;
     margin: 0;
     overflow-wrap: anywhere;
-  }
-
-  .remote-spinner {
-    animation: remote-spin 0.75s linear infinite;
-    border: 2px solid currentColor;
-    border-radius: 50%;
-    border-right-color: transparent;
-    flex: none;
-    height: 1rem;
-    width: 1rem;
-  }
-
-  @keyframes remote-spin {
-    to { transform: rotate(360deg); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .remote-spinner { animation: none; }
   }
 </style>

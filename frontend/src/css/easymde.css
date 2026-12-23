@@ -5,7 +5,7 @@
 
 /* the toolbar appears transparent with black text, we want blue-white */
 .editor-toolbar button {
-  color: var(--soft-white) !important;
+  color: var(--text-strong) !important;
 }
 
 .EasyMDEContainer {
@@ -14,8 +14,8 @@
 
 .editor-toolbar button:hover,
 .editor-toolbar button.active {
-  background: var(--dark-blue-2) !important;
-  color: var(--orange-light) !important;
+  background: var(--surface-subtle) !important;
+  color: var(--link) !important;
 }
 
 /* the main text area */
@@ -30,7 +30,7 @@
 
 /* for fullscreen (the toolbar is not the same) */
 .editor-toolbar.fullscreen {
-  background: var(--surface-dark-soft) !important;
+  background: var(--surface) !important;
 }
 
 /* Make the existing fullscreen toggle explicit, including in side-by-side mode. */
@@ -57,7 +57,7 @@
 }
 
 .editor-preview-side {
-  border-color: var(--border-soft);
+  border-color: var(--border);
 }
 
 /* Override application typography only inside the rendered Markdown (see #57). */
