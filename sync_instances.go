@@ -60,6 +60,7 @@ func (a *App) ListElabftwInstances(profileUUID string) ([]ElabftwInstance, error
 		if err := rows.Scan(&inst.ID, &inst.SiteURL, &inst.VerifyTLS); err != nil {
 			return nil, fmt.Errorf("scan elabftw instance: %w", err)
 		}
+		inst.VerifyTLS = requireVerifiedHTTPS || inst.VerifyTLS
 		out = append(out, inst)
 	}
 
@@ -89,9 +90,10 @@ func (a *App) AddElabftwInstance(profileUUID string, siteURL string, apiKey stri
 	siteURL = normalizeElabftwSiteURL(siteURL)
 	apiKey = strings.TrimSpace(apiKey)
 
-	if siteURL == "" {
-		return 0, fmt.Errorf("Site URL is empty")
+	if err := validateInstanceURL(siteURL); err != nil {
+		return 0, err
 	}
+	verifyTLS = requireVerifiedHTTPS || verifyTLS
 	if apiKey == "" {
 		return 0, fmt.Errorf("API key is empty")
 	}
@@ -181,9 +183,10 @@ func (a *App) UpdateElabftwInstance(profileUUID string, id int64, siteURL string
 	siteURL = normalizeElabftwSiteURL(siteURL)
 	apiKey = strings.TrimSpace(apiKey)
 
-	if siteURL == "" {
-		return fmt.Errorf("Site URL is empty")
+	if err := validateInstanceURL(siteURL); err != nil {
+		return err
 	}
+	verifyTLS = requireVerifiedHTTPS || verifyTLS
 
 	pdir, err := profileDir(profileUUID)
 	if err != nil {

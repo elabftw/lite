@@ -30,6 +30,10 @@ export function preventDefaultSubmit(
   };
 }
 
+export function openPrivacyPolicy(): void {
+  openExternalURL('https://www.deltablot.com/privacy/');
+}
+
 /* opens a url in the preferred browser */
 export function openExternalURL(url: string): void {
   if (!url) return;

@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   import { onMount } from 'svelte';
   import { GetAppVersion, SetPreferredEditor, SetPreferredTheme } from '../../../bindings/elabftw-lite/app';
   import type { Theme } from '../../utils/theme';
-  import { errorMessage, preventDefaultSubmit } from '../../utils/helpers';
+  import { errorMessage, openPrivacyPolicy, preventDefaultSubmit } from '../../utils/helpers';
   import { showAlert } from '../stores/alert.svelte';
   import InstancesView from '../Instances/InstancesView.svelte';
 
@@ -120,6 +120,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     </form>
   </section>
   <InstancesView {profileUuid} />
+  <button type='button' class='link-button' onclick={openPrivacyPolicy}>Privacy Policy</button>
   {#if appVersion}
     <footer class='settings-version description'>eLabFTW lite · Version {appVersion}</footer>
   {/if}

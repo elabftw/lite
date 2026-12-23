@@ -7,7 +7,7 @@ version: '3'
 info:
   companyName: "Deltablot" # The name of the company
   productName: "eLabFTW lite" # The name of the application
-  productIdentifier: "net.elabftw.lite" # The unique product identifier
+  productIdentifier: "com.deltablot.lite" # The unique product identifier
   description: "Local-first eLabFTW lite client" # The application description
   copyright: "(c) 2026 Nicolas CARPi" # Copyright text
   comments: "Development sponsored by CNRS" # Comments

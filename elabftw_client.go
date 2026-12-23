@@ -91,14 +91,27 @@ func (a *App) loadElabftwClientConfig(profileUUID string, instanceID int64) (*el
 	cfg.SiteURL = normalizeElabftwSiteURL(cfg.SiteURL)
 	cfg.APIKey = strings.TrimSpace(apiKey)
 
-	if cfg.SiteURL == "" {
-		return nil, fmt.Errorf("eLabFTW site URL is empty")
+	if err := validateInstanceURL(cfg.SiteURL); err != nil {
+		return nil, err
 	}
 	if cfg.APIKey == "" {
 		return nil, fmt.Errorf("eLabFTW API key is empty")
 	}
 
 	return &cfg, nil
+}
+
+func validateInstanceURL(siteURL string) error {
+	if siteURL == "" {
+		return errors.New("Site URL is empty")
+	}
+	if requireVerifiedHTTPS {
+		u, err := url.Parse(siteURL)
+		if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil {
+			return errors.New("Enter an HTTPS instance URL without embedded credentials")
+		}
+	}
+	return nil
 }
 
 func proxySettings(*http.Request) (*url.URL, error) {
@@ -113,8 +126,8 @@ func proxySettings(*http.Request) (*url.URL, error) {
 func elabftwHTTPClient(verifyTLS bool, longTimeout bool) *http.Client {
 	transport := &http.Transport{
 		TLSClientConfig: &tls.Config{
-			// Only false when the user explicitly disables TLS verification.
-			InsecureSkipVerify: !verifyTLS,
+			// Ignore disabled verification stored by earlier versions.
+			InsecureSkipVerify: !requireVerifiedHTTPS && !verifyTLS,
 		},
 		Proxy: proxySettings,
 	}
@@ -127,10 +140,23 @@ func elabftwHTTPClient(verifyTLS bool, longTimeout bool) *http.Client {
 	if longTimeout {
 		timeout = 10 * time.Minute // 10 mins
 	}
-	return &http.Client{
+	client := &http.Client{
 		Timeout:   timeout,
 		Transport: transport,
 	}
+	if requireVerifiedHTTPS {
+		client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+			// Keep API keys and replayable upload bodies on the configured origin.
+			if req.URL.Scheme != "https" || !strings.EqualFold(req.URL.Host, via[0].URL.Host) || req.URL.User != nil {
+				return errors.New("refusing redirect outside the configured HTTPS instance")
+			}
+			if len(via) >= 10 {
+				return errors.New("stopped after 10 redirects")
+			}
+			return nil
+		}
+	}
+	return client
 }
 
 func (a *App) elabftwRequest(

@@ -217,11 +217,15 @@ log new instances, edit existing and delete. You can test the API as well
             <button type='button' class='link-button' onclick={() => openExternalURL('https://doc.elabftw.net/docs/usage/api')}>How to create an API key</button>
           </p>
         </div>
-        <label class='checkbox-row flex items-center gap-1'>
-          <input type='checkbox' bind:checked={instanceVerifyTls} />
-          <span class='checkbox-box' aria-hidden='true'></span>
-          <span>Verify TLS certificates</span>
-        </label>
+        {#if import.meta.env.MODE === 'development'}
+          <label class='checkbox-row flex items-center gap-1'>
+            <input type='checkbox' bind:checked={instanceVerifyTls} />
+            <span class='checkbox-box' aria-hidden='true'></span>
+            <span>Verify TLS certificates</span>
+          </label>
+        {:else}
+          <p class='description'>HTTPS with a valid certificate is required.</p>
+        {/if}
       </fieldset>
       <div class='settings-form-actions'>
         {#if editingInstanceId !== null}
@@ -249,9 +253,13 @@ log new instances, edit existing and delete. You can test the API as well
         <li class='settings-instance-row'>
           <div class='grid gap-03'>
             <span class='text-strong'>{instance.siteUrl}</span>
-            <span class={instance.verifyTls ? 'text-success' : 'text-orange'}>
-              TLS verification: {instance.verifyTls ? 'enabled' : 'disabled'}
-            </span>
+            {#if import.meta.env.MODE !== 'development' && !instance.siteUrl.toLowerCase().startsWith('https://')}
+              <span class='text-orange'>Edit this instance to use HTTPS before connecting.</span>
+            {:else}
+              <span class={instance.verifyTls ? 'text-success' : 'text-orange'}>
+                TLS verification: {instance.verifyTls ? 'enabled' : 'disabled'}
+              </span>
+            {/if}
           </div>
           <div class='settings-row-actions'>
             <button type='button' class='btn btn-secondary' aria-label={`Test connection to ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => testInstance(instance.id)}>Test connection</button>

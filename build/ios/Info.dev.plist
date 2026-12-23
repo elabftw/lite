@@ -5,7 +5,7 @@
     <key>CFBundleExecutable</key>
     <string>elabftw-lite</string>
     <key>CFBundleIdentifier</key>
-    <string>net.elabftw.lite.dev</string>
+    <string>com.deltablot.lite.dev</string>
     <key>CFBundleName</key>
     <string>eLabFTW lite (Dev)</string>
     <key>CFBundleDisplayName</key>
