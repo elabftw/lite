@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <script lang='ts'>
   import { onMount } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { ListElabftwInstances, ListRemoteEntries } from '../../../bindings/elabftw-lite/app';
   import type * as main from '../../../bindings/elabftw-lite/models';
   import { errorMessage, preventDefaultSubmit } from '../../utils/helpers';
@@ -75,7 +76,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       if (disposed || id !== requestId) return;
       // Advance by the raw page length, even if the server returned a duplicate.
       offset += page.length;
-      const seen = new Set(append ? entries.map(entry => entry.id) : []);
+      const seen = new SvelteSet(append ? entries.map(entry => entry.id) : []);
       const unique = page.filter(entry => {
         if (seen.has(entry.id)) return false;
         seen.add(entry.id);

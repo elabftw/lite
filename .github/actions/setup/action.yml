@@ -19,8 +19,13 @@ runs:
       if: runner.os == 'Linux'
       shell: bash
       run: |
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends \
+        # Only Ubuntu packages are needed. Skip third-party repositories on hosted runners.
+        sources=()
+        if [[ -f /etc/apt/sources.list.d/ubuntu.sources ]]; then
+          sources=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+        fi
+        sudo apt-get "${sources[@]}" update
+        sudo apt-get "${sources[@]}" install -y --no-install-recommends \
           build-essential \
           pkg-config \
           libgtk-4-dev \
