@@ -9,75 +9,14 @@
 @import url('entries-workspace.css');
 @import url('editor-workspace.css');
 @import url('mobile-keyboard.css');
-
-:root {
-  /* base */
-  --page-bg: #1b2636;
-  --text: #fff;
-
-  /* dark surfaces */
-  --dark-blue: #24364b;
-  --dark-blue-2: #1e2f45;
-  --dark-blue-3: rgb(0 0 0 / 16%);
-  --dark-blue-4: rgb(30 47 69 / 55%);
-  --surface-dark-soft: rgb(15 28 49 / 50%);
-
-  /* dark soft */
-  --dark-blue-shadow: 0 0 0 3px rgb(120 180 255 / 25%);
-  --border-soft: rgb(201 214 227 / 16%);
-  --blue-glow-soft: rgb(137 172 208 / 14%);
-
-  /* Light */
-  --soft-white: #f4f7fb;
-  --gray: rgb(244 247 251 / 42%);
-  --light-gray: rgb(191 191 191 / 82%);
-
-  /* Keep editor content light for readable imported HTML, regardless of the app theme. See #57. */
-  --editor-bg: var(--soft-white);
-  --editor-text: var(--dark-blue);
-  --editor-link: #236fa1;
-
-  /* Orange / gold */
-  --orange: #fab95b;
-  --orange-light: #ffd978;
-  --orange-lighter: #ffe19a;
-  --orange-dark: #241800;
-  --orange-shadow: rgb(250 185 91 / 18%);
-  --orange-glow-soft: rgb(250 185 91 / 8%);
-  --orange-hover: rgb(250 185 91 / 72%);
-  --orange-focus-shadow: rgb(250 185 91 / 14%);
-
-  /* Red */
-  --red-dark: #ffb8b6;
-  --red-light: #ffb8b6;
-  --red-lighter: #3a1f22;
-  --red-border: #8a4444;
-  --red-background: #3a1f22;
-
-  /* Info alert */
-  --info-bg: #1c3442;
-  --info-border: #3c6f86;
-  --info-text: #9ed9f4;
-
-  /* Success alert */
-  --success-bg: #203a26;
-  --success-border: #4f7a50;
-  --success-text: #8ff08f;
-
-  /* Warning alert */
-  --warning-bg: #3f301d;
-  --warning-border: #8a6730;
-  --warning-text: var(--orange-light);
-}
+@import url('themes.css');
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  background: radial-gradient(circle at top right, var(--blue-glow-soft), transparent 34rem),
-  radial-gradient(circle at top left, var(--orange-glow-soft), transparent 28rem),
-  var(--page-bg);
+  background: var(--page-bg);
   color: var(--text);
   min-height: 100%;
   overflow-y: auto;
@@ -93,6 +32,14 @@ body {
 
 p, span {
   color: var(--text);
+}
+
+/* Fieldsets only group and disable controls. */
+fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
 }
 
 @font-face {
@@ -115,7 +62,7 @@ ul {
 }
 
 h1 {
-  color: var(--soft-white);
+  color: var(--text-strong);
   font-size: clamp(2.1rem, 5vw, 3.25rem);
   letter-spacing: -0.045em;
   line-height: 1;
@@ -123,7 +70,7 @@ h1 {
 }
 
 h2 {
-  color: var(--light-gray);
+  color: var(--text-muted);
   font-size: 1.12rem;
   margin: 0.75rem 0 0;
 }
@@ -152,10 +99,10 @@ a, .link-button {
 
 /* below containers, the sub-container */
 .panel {
-  background: var(--surface-dark-soft);
-  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 22px;
-  box-shadow: 0 14px 36px var(--dark-blue-3);
+  box-shadow: 0 14px 36px var(--shadow);
   padding: 1.7rem;
   position: relative;
 
@@ -196,8 +143,12 @@ a, .link-button {
   font-weight: 600;
 }
 
-.text-orange {
-  color: var(--orange);
+.text-error {
+  color: var(--red-light);
+}
+
+.text-warning {
+  color: var(--warning-text);
 }
 
 .text-success {
@@ -211,7 +162,7 @@ a, .link-button {
 }
 
 .description {
-  color: var(--soft-white);
+  color: var(--text-strong);
   font-size: 1rem;
 }
 
@@ -228,8 +179,26 @@ a, .link-button {
 }
 
 .border-bottom {
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 1.25rem;
+}
+
+.spinner {
+  animation: spin 0.75s linear infinite;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  border-right-color: transparent;
+  flex: none;
+  height: 1rem;
+  width: 1rem;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /* modal elements */
@@ -243,7 +212,7 @@ a, .link-button {
 }
 
 .modal {
-  background: var(--dark-blue);
+  background: var(--surface);
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;

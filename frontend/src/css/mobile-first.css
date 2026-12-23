@@ -26,8 +26,8 @@
   /* Compact, thumb-friendly navigation shared by all unlocked views. */
   .mobile-app-nav {
     align-items: stretch;
-    background: rgb(27 38 54 / 98%);
-    border-top: 1px solid var(--border-soft);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
     bottom: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -49,7 +49,7 @@
     background: transparent;
     border: 0;
     border-radius: 6px;
-    color: var(--light-gray);
+    color: var(--text-muted);
     display: flex;
     flex-direction: column;
     font: inherit;
@@ -69,7 +69,7 @@
   .mobile-app-nav .mobile-profile-menu.active > summary::after,
   .mobile-app-nav .mobile-profile-menu[open] > summary::after,
   .mobile-app-nav .mobile-global-actions-menu[open] > summary::after {
-    background: var(--orange);
+    background: var(--link);
     border-radius: 2px;
     bottom: 0;
     content: '';
@@ -84,15 +84,21 @@
     .mobile-app-nav > button:not(:disabled):hover,
     .mobile-app-nav .mobile-profile-menu > summary:hover,
     .mobile-app-nav .mobile-global-actions-menu > summary:hover {
-      background: var(--dark-blue-2);
+      background: var(--surface-subtle);
       cursor: pointer;
     }
   }
 
   .mobile-app-nav > button.mobile-primary-action {
-    color: var(--orange-light);
+    color: var(--link);
     font-weight: 800;
     line-height: 1.1;
+  }
+
+  .mobile-app-nav > button.mobile-primary-action span,
+  .mobile-app-nav > button.active span,
+  .mobile-app-nav .mobile-profile-menu.active > summary span {
+    color: var(--link);
   }
 
   .mobile-profile-menu,
@@ -114,8 +120,8 @@
 
   .mobile-profile-name {
     align-items: center;
-    border-bottom: 1px solid var(--border-soft);
-    color: var(--light-gray);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
     display: flex;
     gap: 0.6rem;
     margin: 0 0 0.25rem;
@@ -134,8 +140,8 @@
   .mobile-app-nav > button:focus-visible,
   .mobile-app-nav .mobile-profile-menu > summary:focus-visible,
   .mobile-app-nav .mobile-global-actions-menu > summary:focus-visible {
-    background: var(--dark-blue-2);
-    outline: 2px solid var(--orange-light);
+    background: var(--surface-subtle);
+    outline: 2px solid var(--link);
     outline-offset: -3px;
   }
 
@@ -159,9 +165,9 @@
 
   .mobile-profile-initials {
     align-items: center;
-    background: var(--orange);
+    background: var(--primary);
     border-radius: 8px;
-    color: var(--orange-dark);
+    color: var(--primary-fg);
     display: inline-flex;
     font-weight: 800;
     height: 32px;
@@ -201,7 +207,7 @@
   }
 
   .modal footer {
-    background: var(--dark-blue);
+    background: var(--surface);
     bottom: calc(-1rem - env(safe-area-inset-bottom));
     margin-bottom: 0;
     padding: 1rem 0 calc(0.75rem + env(safe-area-inset-bottom));

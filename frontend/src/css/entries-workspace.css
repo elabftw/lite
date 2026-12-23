@@ -35,10 +35,10 @@
 
 .workspace-search {
   align-items: center;
-  background: var(--surface-dark-soft);
-  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
   border-radius: 10px;
-  color: var(--soft-white);
+  color: var(--text-strong);
   display: flex;
   flex: 1 1 12rem;
   font-size: 1rem;
@@ -49,14 +49,14 @@
 }
 
 .workspace-search:focus-within {
-  border-color: var(--orange-hover);
-  box-shadow: 0 0 0 3px var(--orange-focus-shadow);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-shadow);
 }
 
 .workspace-search input {
   background: transparent;
   border: 0;
-  color: var(--soft-white);
+  color: var(--text-strong);
   font: inherit;
   min-height: 44px;
   min-width: 0;
@@ -65,7 +65,7 @@
 }
 
 .workspace-search input::placeholder {
-  color: var(--light-gray);
+  color: var(--text-muted);
 }
 
 .workspace-search svg {
@@ -82,7 +82,7 @@
 }
 
 .workspace-filters {
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
   justify-content: space-between;
   min-width: 0;
   padding-bottom: 0.75rem;
@@ -100,7 +100,7 @@
   background: transparent;
   border: 0;
   border-bottom: 3px solid transparent;
-  color: var(--soft-white);
+  color: var(--text-strong);
   cursor: pointer;
   flex-shrink: 0;
   font: inherit;
@@ -110,14 +110,14 @@
 }
 
 .workspace-tabs button.active {
-  border-bottom-color: var(--orange);
-  color: var(--soft-white);
+  border-bottom-color: var(--link);
+  color: var(--link);
   font-weight: 800;
 }
 
 .workspace-sort {
   align-items: center;
-  color: var(--soft-white);
+  color: var(--text-strong);
   display: flex;
   flex-shrink: 0;
   font-size: 1rem;
@@ -129,12 +129,11 @@
 
 .workspace-tabs button:focus-visible,
 .workspace-sort:focus-within {
-  outline: 2px solid var(--orange-light);
+  outline: 2px solid var(--link);
   outline-offset: -2px;
 }
 
 .workspace-sort select.input {
-  color-scheme: dark;
   font-size: 1rem;
   margin: 0;
   min-height: 44px;
@@ -152,18 +151,18 @@
 }
 
 .workspace-list-heading.has-selection {
-  background: var(--dark-blue-2);
+  background: var(--surface-selected);
 }
 
 .workspace-count {
-  color: var(--soft-white);
+  color: var(--text-strong);
   flex: 1;
   font-size: 1rem;
   min-width: 0;
 }
 
 .workspace-date-heading {
-  color: var(--soft-white);
+  color: var(--text-strong);
   font-size: 1rem;
   margin-right: 2rem;
   text-align: right;
@@ -171,7 +170,7 @@
 }
 
 .workspace-list-heading .workspace-clear {
-  color: var(--soft-white);
+  color: var(--text-strong);
 }
 
 .workspace-list-heading .btn {
@@ -187,7 +186,7 @@
 
 .workspace-row {
   align-items: center;
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
   display: flex;
   min-width: 0;
   padding: 0 0.5rem;
@@ -195,17 +194,17 @@
 }
 
 .workspace-row:first-child {
-  border-top: 1px solid var(--border-soft);
-}
-
-.workspace-row.selected {
-  background: var(--dark-blue-2);
+  border-top: 1px solid var(--border);
 }
 
 @media (hover: hover) {
   .workspace-row:hover {
-    background: var(--dark-blue-4);
+    background: var(--surface-hover);
   }
+}
+
+.workspace-row.selected {
+  background: var(--surface-selected);
 }
 
 .workspace-check {
@@ -226,7 +225,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: var(--soft-white);
+  color: var(--text-strong);
   cursor: pointer;
   display: grid;
   flex: 1;
@@ -239,7 +238,7 @@
 }
 
 .workspace-entry:focus-visible {
-  outline: 2px solid var(--orange-light);
+  outline: 2px solid var(--link);
   outline-offset: -2px;
 }
 
@@ -249,7 +248,7 @@
 }
 
 .workspace-type {
-  color: var(--orange);
+  color: var(--link);
   display: grid;
   font-size: 1.1rem;
   place-items: center;
@@ -278,13 +277,13 @@
 }
 
 .workspace-entry-date {
-  color: var(--soft-white);
+  color: var(--text-strong);
   font-size: 1rem;
   text-align: right;
 }
 
 .workspace-chevron {
-  color: var(--light-gray);
+  color: var(--text-muted);
   opacity: 0.6;
 }
 
@@ -310,7 +309,7 @@
   }
 
   .entries-workspace .workspace-select-toggle {
-    color: var(--orange-light);
+    color: var(--link);
     display: inline-flex;
     flex-shrink: 0;
     min-height: 44px;

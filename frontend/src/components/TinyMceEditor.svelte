@@ -11,7 +11,8 @@
   import 'tinymce/plugins/link';
   import 'tinymce/plugins/lists';
   import 'tinymce/plugins/table';
-  import 'tinymce/skins/ui/oxide-dark/skin.min.css';
+  import lightSkin from 'tinymce/skins/ui/oxide/skin.min.css?inline';
+  import darkSkin from 'tinymce/skins/ui/oxide-dark/skin.min.css?inline';
 
   type Props = {
     value: string;
@@ -29,12 +30,16 @@
 
   onMount(() => {
     let destroyed = false;
-    // TinyMCE renders in an iframe, so application CSS variables are not inherited.
-    // Use the shared light content palette to preserve contrast in imported HTML (see #57).
+    // The editor renders in an iframe, so copy the theme tokens into it.
+    // The theme can only change from Settings, where the editor is unmounted.
     const theme = getComputedStyle(document.documentElement);
-    const background = theme.getPropertyValue('--editor-bg').trim();
-    const text = theme.getPropertyValue('--editor-text').trim();
-    const link = theme.getPropertyValue('--editor-link').trim();
+    const token = (name: string) => theme.getPropertyValue(name).trim();
+    const scheme = theme.colorScheme;
+
+    // Only one UI skin is loaded at a time, including for the TinyMCE dialogs.
+    const skin = document.createElement('style');
+    skin.textContent = scheme === 'dark' ? darkSkin : lightSkin;
+    document.head.appendChild(skin);
 
     void tinymce.init({
       target: textarea,
@@ -49,7 +54,15 @@
       promotion: false,
       skin: false,
       content_css: false,
-      content_style: `html, body { background: ${background}; color: ${text}; color-scheme: light; font-family: Nunito, sans-serif; } a { color: ${link}; }`,
+      content_style: `
+        html, body {
+          background: ${token('--surface')};
+          color: ${token('--text')};
+          color-scheme: ${scheme};
+          font-family: Nunito, sans-serif;
+        }
+        a { color: ${token('--link')}; }
+      `,
       setup: (instance) => {
         instance.on('init', () => {
           if (destroyed) return;
@@ -90,6 +103,7 @@
       destroyed = true;
       editor?.remove();
       editor = null;
+      skin.remove();
     };
   });
 
@@ -115,10 +129,7 @@
   </div>
 </div>
 
-<!-- TODO: Create a reusable spinner component. Extract spinner styles into a reusable global class -->
 <style>
-  .tinymce-loading-container { position: relative; min-height: 360px; background: #1b2636; }
-  .tinymce-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; color: #fff; }
-  .spinner { width: 1rem; height: 1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .tinymce-loading-container { position: relative; min-height: 360px; background: var(--surface); }
+  .tinymce-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--text); }
 </style>

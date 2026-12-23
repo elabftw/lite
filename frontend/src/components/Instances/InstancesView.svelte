@@ -29,9 +29,11 @@ log new instances, edit existing and delete. You can test the API as well
   import { showAlert } from "../stores/alert.svelte";
   type Props = {
     profileUuid: string;
+    startWithAddForm?: boolean;
   };
 
-  let {profileUuid}: Props = $props();
+  let {profileUuid, startWithAddForm = false}: Props = $props();
+  let firstLoad = true;
 
   let loading = $state(false);
   let instances = $state<main.ElabftwInstance[]>([]);
@@ -72,6 +74,10 @@ log new instances, edit existing and delete. You can test the API as well
     loading = true;
     try {
       instances = await ListElabftwInstances(profileUuid);
+      if (firstLoad) {
+        firstLoad = false;
+        if (startWithAddForm && instances.length === 0 && !formOpen) addInstance();
+      }
     } catch (e: unknown) {
       showAlert({type: 'error', message: errorMessage(e)});
     } finally {
@@ -186,7 +192,7 @@ log new instances, edit existing and delete. You can test the API as well
   {#if formOpen}
     <form bind:this={instanceForm} tabindex='-1' aria-labelledby='instance-form-heading' onsubmit={handleInstanceSubmit} class='settings-instance-form grid gap-1'>
       <h3 id='instance-form-heading'>{editingInstanceId ? 'Edit instance' : 'Add instance'}</h3>
-      <fieldset class='settings-instance-fields grid gap-1' disabled={saving}>
+      <fieldset class='grid gap-1' disabled={saving}>
         <div>
           <label for='instanceSiteUrl'>Site URL</label>
           <input
@@ -248,15 +254,15 @@ log new instances, edit existing and delete. You can test the API as well
           <div class='grid gap-03'>
             <span class='text-strong'>{instance.siteUrl}</span>
             {#if import.meta.env.MODE !== 'development' && !instance.siteUrl.toLowerCase().startsWith('https://')}
-              <span class='text-orange'>Edit this instance to use HTTPS before connecting.</span>
+              <span class='text-warning'>Edit this instance to use HTTPS before connecting.</span>
             {:else}
-              <span class={instance.verifyTls ? 'text-success' : 'text-orange'}>
+              <span class={instance.verifyTls ? 'text-success' : 'text-warning'}>
                 TLS verification: {instance.verifyTls ? 'enabled' : 'disabled'}
               </span>
             {/if}
           </div>
           <div class='settings-row-actions'>
-            <button type='button' class='btn btn-quiet' aria-label={`Test connection to ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => testInstance(instance.id)}>Test connection</button>
+            <button type='button' class='btn btn-secondary' aria-label={`Test connection to ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => testInstance(instance.id)}>Test connection</button>
             <button bind:this={editButtons[instance.id]} type='button' class='btn btn-secondary' aria-label={`Edit ${instance.siteUrl}`} disabled={formOpen || saving} onclick={() => editInstance(instance)}>Edit</button>
           </div>
         </li>

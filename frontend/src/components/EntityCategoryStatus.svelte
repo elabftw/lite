@@ -8,7 +8,7 @@
       const data = JSON.parse(value) as Record<string, unknown>;
       const safeColor = (color: unknown): string => {
         const hex = typeof color === 'string' ? color.replace(/^#/, '') : '';
-        return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex}` : 'var(--light-gray)';
+        return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex}` : 'var(--text-muted)';
       };
       const badges = [
         {kind: 'Category', title: data.categoryTitle, color: data.categoryColor},

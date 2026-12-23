@@ -31,47 +31,47 @@ button {
 }
 
 .btn:focus-visible {
-  box-shadow: var(--dark-blue-shadow);
+  box-shadow: var(--focus-ring);
   outline: none;
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--orange-light), var(--orange));
-  border-color: var(--orange);
-  box-shadow: 0 5px 24px var(--orange-shadow);
-  color: var(--orange-dark);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
 
   span {
-    color: var(--orange-dark);
+    color: var(--primary-fg);
   }
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, var(--orange-light), var(--orange-lighter));
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .btn-secondary {
-  background: var(--dark-blue-2);
-  border-color: var(--border-soft);
-  color: var(--soft-white);
+  background: var(--surface);
+  border-color: var(--control-border);
+  color: var(--text);
 }
 
 .btn-secondary:hover {
-  background: var(--dark-blue);
+  background: var(--surface-hover);
 }
 
 /* A quieter action next to Pull and Push. */
 .btn-quiet {
   background: transparent;
   border-color: transparent;
-  color: var(--light-gray);
+  color: var(--text-muted);
   font-weight: 500;
   padding: 0.5rem 0.75rem;
 }
 
 .btn-quiet:hover {
-  background: var(--dark-blue-2);
-  color: var(--soft-white);
+  background: var(--surface-subtle);
+  color: var(--text-strong);
 }
 
 .btn-danger {
@@ -81,12 +81,7 @@ button {
 }
 
 .btn-danger:hover {
-  background: var(--red-border);
-  color: var(--soft-white);
-}
-
-.btn-danger:active {
-  background: var(--red-border);
+  text-decoration: underline;
 }
 
 .btn-danger:focus-visible {

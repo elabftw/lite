@@ -6,10 +6,10 @@
 
 .upload-card {
   align-items: center;
-  background: var(--surface-dark-soft);
-  border: 2px solid var(--border-soft);
+  background: var(--surface);
+  border: 2px solid var(--border);
   border-radius: 10px;
-  color: var(--soft-white);
+  color: var(--text-strong);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -27,8 +27,8 @@
 }
 
 .upload-card-add:hover {
-  background: var(--dark-blue-2);
-  border-color: var(--orange-light);
+  background: var(--surface-subtle);
+  border-color: var(--link);
 }
 
 .upload-icon {

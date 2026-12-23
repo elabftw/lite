@@ -1,7 +1,7 @@
 /* logged in - profile */
 .profile-pill {
-  background: var(--surface-dark-soft);
-  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   max-height: 48px;
   padding: 0 1rem 0 0;
@@ -32,22 +32,23 @@ summary {
 
 .auth-brand img {
   display: block;
+  filter: var(--logo-filter);
   height: auto;
   max-width: 170px;
   width: 65%;
 }
 
 .auth-brand span {
-  color: var(--orange);
+  color: var(--link);
   font-size: 1.35rem;
   font-weight: 800;
 }
 
 .auth-card {
-  background: var(--surface-dark-soft);
-  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 20px;
-  box-shadow: 0 14px 36px var(--dark-blue-3);
+  box-shadow: 0 14px 36px var(--shadow);
   display: grid;
   gap: 1.25rem;
   min-width: 0;
@@ -66,7 +67,7 @@ summary {
 
 .auth-heading p,
 .auth-status {
-  color: var(--light-gray);
+  color: var(--text-muted);
   font-size: 0.95rem;
   margin: 0.35rem 0 0;
   text-align: center;
@@ -77,12 +78,6 @@ summary {
   display: grid;
   gap: 1rem;
   min-width: 0;
-}
-
-.auth-fields {
-  border: 0;
-  margin: 0;
-  padding: 0;
 }
 
 .auth-field {
@@ -113,9 +108,9 @@ summary {
 }
 
 .auth-avatar {
-  background: var(--orange);
+  background: var(--primary);
   border-radius: 7px;
-  color: var(--orange-dark);
+  color: var(--primary-fg);
   display: grid;
   font-size: 0.8rem;
   font-weight: 800;
@@ -136,7 +131,7 @@ summary {
 
 .auth-footer {
   align-items: center;
-  border-top: 1px solid var(--border-soft);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.3rem;
@@ -146,7 +141,7 @@ summary {
 }
 
 .auth-footer span {
-  color: var(--light-gray);
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -166,25 +161,25 @@ summary {
 }
 
 .auth-link {
-  color: var(--orange);
+  color: var(--link);
   font-weight: 700;
 }
 
 .auth-manage {
-  color: var(--light-gray);
+  color: var(--text-muted);
   justify-self: center;
   padding: 0.3rem 0.75rem;
 }
 
 .auth-link:hover,
 .auth-manage:hover {
-  color: var(--orange-light);
+  color: var(--link);
   text-decoration: underline;
 }
 
 .auth-link:focus-visible,
 .auth-manage:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -244,7 +239,7 @@ summary {
 }
 
 .settings-section {
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
   display: grid;
   gap: 1.25rem;
   min-width: 0;
@@ -263,7 +258,7 @@ summary {
 }
 
 .settings-section-heading h2 {
-  color: var(--soft-white);
+  color: var(--text-strong);
   font-size: 1.3rem;
   line-height: 1.3;
   margin: 0;
@@ -303,8 +298,8 @@ summary {
 }
 
 .settings-instance-form {
-  border-bottom: 1px solid var(--border-soft);
-  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
   min-width: 0;
   padding: 1rem 0 1.25rem;
   scroll-margin-top: 1rem;
@@ -313,13 +308,6 @@ summary {
 .settings-instance-form h3 {
   font-size: 1.1rem;
   margin: 0;
-}
-
-.settings-instance-fields {
-  border: 0;
-  margin: 0;
-  min-width: 0;
-  padding: 0;
 }
 
 .settings-save-actions {
@@ -337,7 +325,7 @@ summary {
 }
 
 .settings-instance-row {
-  border-top: 1px solid var(--border-soft);
+  border-top: 1px solid var(--border);
   padding: 0.8rem 0;
 }
 

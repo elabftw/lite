@@ -35,7 +35,7 @@
 }
 
 .editor-title-icon {
-  color: var(--orange);
+  color: var(--link);
   display: inline-flex;
   flex-shrink: 0;
   font-size: 1.75rem;
@@ -51,9 +51,9 @@
 .entry-title-input {
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
-  color: var(--soft-white);
+  color: var(--text-strong);
   font: inherit;
   font-weight: 700;
   letter-spacing: inherit;
@@ -63,22 +63,22 @@
 }
 
 .entry-title-input::placeholder {
-  color: var(--light-gray);
+  color: var(--text-muted);
 }
 
 .entry-title-input:hover,
 .entry-title-input:focus {
-  border-bottom-color: var(--orange-hover);
+  border-bottom-color: var(--focus);
 }
 
 .entry-title-input:focus-visible {
-  outline: 2px solid var(--orange-light);
+  outline: 2px solid var(--link);
   outline-offset: 3px;
 }
 
 .editor-heading-meta {
   align-items: center;
-  color: var(--soft-white);
+  color: var(--text-strong);
   display: flex;
   flex-wrap: wrap;
   font-size: 1rem;
@@ -106,7 +106,7 @@
 
 .editor-save-state {
   align-items: center;
-  color: var(--soft-white);
+  color: var(--text-strong);
   display: inline-flex;
   font-size: 0.95rem;
   gap: 0.35rem;
@@ -114,14 +114,14 @@
 }
 
 .editor-save-state.entry-draft-status {
-  color: var(--orange-light);
+  color: var(--link);
   font-weight: 700;
 }
 
 .editor-command-bar {
   align-items: center;
-  border-bottom: 1px solid var(--border-soft);
-  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -136,7 +136,7 @@
 }
 
 .editor-command-bar .btn-quiet {
-  color: var(--soft-white);
+  color: var(--text-strong);
 }
 
 .editor-command-actions,
@@ -149,7 +149,7 @@
 }
 
 .editor-save-group {
-  border-left: 1px solid var(--border-soft);
+  border-left: 1px solid var(--border);
   gap: 0.75rem;
   padding-left: 0.75rem;
 }
@@ -171,7 +171,7 @@
 }
 
 .editor-container .editor-sidebar {
-  border-left: 1px solid var(--border-soft);
+  border-left: 1px solid var(--border);
   display: grid;
   gap: 0;
   padding-left: 1.25rem;
@@ -180,7 +180,7 @@
 .editor-container .editor-sidebar .panel {
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
   box-shadow: none;
   padding: 0.75rem 0;
@@ -247,10 +247,10 @@
 }
 
 .entry-tag {
-  background: var(--dark-blue-2);
-  border: 1px solid var(--border-soft);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  color: var(--soft-white);
+  color: var(--text-strong);
   font-size: 0.95rem;
   overflow-wrap: anywhere;
   padding: 0.25rem 0.5rem;
@@ -261,7 +261,7 @@
 }
 
 .entry-readonly-row {
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
@@ -277,7 +277,7 @@
 .editor-container .entry-info-row > :first-child,
 .editor-container .entry-info-row > :last-child,
 .editor-container .entry-readonly-row > :last-child {
-  color: var(--soft-white);
+  color: var(--text-strong);
 }
 
 .editor-container .entry-info-row > :last-child {
@@ -307,7 +307,7 @@
 
   .editor-container .editor-sidebar {
     border-left: 0;
-    border-top: 1px solid var(--border-soft);
+    border-top: 1px solid var(--border);
     padding-left: 0;
   }
 }
