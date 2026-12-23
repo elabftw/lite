@@ -40,8 +40,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
   let requestId = 0;
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
-  let resultsList: HTMLDivElement;
-  let searchInput: HTMLInputElement;
+  let resultsList = $state<HTMLDivElement>();
+  let searchInput = $state<HTMLInputElement>();
   const pageSize = 50;
   const selectedEntry = $derived(entries.find(entry => entry.id === remoteId));
   const searchSuffix = $derived(search.trim() ? ` for “${search.trim()}”` : '');
@@ -149,7 +149,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     {#if instancesLoading}
       <p class='description' role='status'>Loading instances...</p>
     {:else if instancesError}
-      <p class='text-orange' role='alert'>{instancesError}</p>
+      <p class='text-error' role='alert'>{instancesError}</p>
       <button class='btn btn-secondary' type='button' onclick={loadInstances}>Retry</button>
     {:else if instances.length === 0}
       <p class='description'>Connect an eLabFTW instance before importing entries.</p>
@@ -215,7 +215,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         {/if}
       </fieldset>
       {#if searchError}
-        <p class='text-orange' role='alert'>{searchError}</p>
+        <p class='text-error' role='alert'>{searchError}</p>
         <button class='btn btn-secondary' type='button' onclick={() => entries.length ? loadMore() : scheduleSearch(0)}>Retry</button>
       {:else if hasMore}
         <button class='btn btn-secondary' type='button' disabled={loading || importing} onclick={loadMore}>
@@ -227,7 +227,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       {/if}
     {/if}
     {#if importError}
-      <p class='text-orange' role='alert'>{importError}</p>
+      <p class='text-error' role='alert'>{importError}</p>
     {/if}
   </div>
   {#snippet actions()}

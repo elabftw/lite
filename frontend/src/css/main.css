@@ -143,8 +143,12 @@ a, .link-button {
   font-weight: 600;
 }
 
-.text-orange {
-  color: var(--link);
+.text-error {
+  color: var(--red-light);
+}
+
+.text-warning {
+  color: var(--warning-text);
 }
 
 .text-success {

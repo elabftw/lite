@@ -59,12 +59,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     {/if}
 
     {#if selectedLink}
-      <p>Instance: <span class='text-orange'>{selectedLink.siteUrl}</span></p>
+      <p>Instance: <span class='text-strong'>{selectedLink.siteUrl}</span></p>
       <p>Remote entry: <span class='text-strong'>{selectedLink.type === 'experiment' ? 'Experiment' : 'Resource'} #{selectedLink.remoteId}</span></p>
       {#if mode === 'pull'}
         <p>
           This will overwrite the local title, body and uploads with the remote version.
-          Local changes that are not present online will be lost. <span class='text-strong text-orange'>This cannot be undone.</span>
+          Local changes that are not present online will be lost. <span class='text-strong text-warning'>This cannot be undone.</span>
         </p>
       {:else if mode === 'unlink'}
         <p>

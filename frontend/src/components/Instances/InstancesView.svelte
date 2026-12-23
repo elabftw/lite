@@ -254,9 +254,9 @@ log new instances, edit existing and delete. You can test the API as well
           <div class='grid gap-03'>
             <span class='text-strong'>{instance.siteUrl}</span>
             {#if import.meta.env.MODE !== 'development' && !instance.siteUrl.toLowerCase().startsWith('https://')}
-              <span class='text-orange'>Edit this instance to use HTTPS before connecting.</span>
+              <span class='text-warning'>Edit this instance to use HTTPS before connecting.</span>
             {:else}
-              <span class={instance.verifyTls ? 'text-success' : 'text-orange'}>
+              <span class={instance.verifyTls ? 'text-success' : 'text-warning'}>
                 TLS verification: {instance.verifyTls ? 'enabled' : 'disabled'}
               </span>
             {/if}
